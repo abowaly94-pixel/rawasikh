@@ -8,7 +8,7 @@ export const CANONICAL_BASE = "https://rawasikheg.com";
 // every asset URL points straight at the host that actually serves it.
 export const ASSET_BASE = "https://www.rawasikheg.com";
 export const DEFAULT_IMAGE = `${ASSET_BASE}/social-share.webp`;
-export const DEFAULT_DESCRIPTION = "رواسخ - للخدمات التعليمية وتنمية المهارات";
+export const DEFAULT_DESCRIPTION = "رواسخ للخدمات التعليمية وتنمية المهارات";
 
 // The publishable key is already shipped in the browser bundle
 // (src/integrations/supabase/client.ts); these fallbacks only make the

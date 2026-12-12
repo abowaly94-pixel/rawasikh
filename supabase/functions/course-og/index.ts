@@ -129,7 +129,7 @@ Deno.serve(async (req) => {
     const title = esc(course.title || "رواسخ");
     const desc = esc(
       stripHtml(course.description || "").slice(0, 200) ||
-        "رواسخ - للخدمات التعليمية وتنمية المهارات",
+        "رواسخ للخدمات التعليمية وتنمية المهارات",
     );
     const imageUrl = addVersionToUrl(normalizeImageUrl(course.thumbnail_url || ""), version);
     const image = esc(imageUrl);
