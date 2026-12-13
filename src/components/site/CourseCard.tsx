@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowRight, BookOpen, Clock, Star } from "lucide-react";
 import SmartImage from "@/components/site/SmartImage";
 import { CARD_IMAGE_SIZES } from "@/lib/image";
+import { htmlToPlainText } from "@/lib/richText";
 import { cn } from "@/lib/utils";
 
 export interface CourseCardProps {
@@ -142,7 +143,7 @@ const CourseCard = ({
 
         {description && (
           <p className="mt-2 line-clamp-2 text-[13.5px] leading-7 text-muted-foreground">
-            {description}
+            {htmlToPlainText(description)}
           </p>
         )}
 

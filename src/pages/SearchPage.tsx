@@ -33,6 +33,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
 import { getBlogImageUrl } from "@/lib/blogImageFallbacks";
 import { portfolioFallbackImage } from "@/lib/portfolioImages";
+import { htmlToPlainText } from "@/lib/richText";
 import { useTermsTranslation } from "@/hooks/useTermsTranslation";
 import portfolioFallbackLibrary from "@/assets/blog-fallback-library.jpg";
 
@@ -615,7 +616,7 @@ const SearchPage = () => {
       return {
         courses: rank(
           (coursesResult.data ?? []) as CourseResult[],
-          (course) => `${course.title} ${course.description || ""} ${course.instructor_name || ""}`,
+          (course) => `${course.title} ${htmlToPlainText(course.description)} ${course.instructor_name || ""}`,
         ),
         posts: rank(
           (postsResult.data ?? []) as PostResult[],
@@ -836,7 +837,7 @@ const SearchPage = () => {
                         imageAlt={course.title}
                         eyebrow={t("searchPage.labels.course")}
                         title={tt(course.title)}
-                        description={showDescriptions ? course.description : undefined}
+                        description={showDescriptions ? htmlToPlainText(course.description) : undefined}
                         meta={course.instructor_name ? tt(course.instructor_name) : undefined}
                         query={query}
                       />

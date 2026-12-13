@@ -8,6 +8,7 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BookOpen, PlayCircle, ArrowLeft } from "lucide-react";
+import { htmlToPlainText } from "@/lib/richText";
 
 interface PurchasedCourse {
   id: string;
@@ -117,7 +118,7 @@ const MyCoursesPage = () => {
                   </h3>
                   {purchase.course.description && (
                     <p className="text-muted-foreground line-clamp-2 text-sm">
-                      {purchase.course.description}
+                      {htmlToPlainText(purchase.course.description)}
                     </p>
                   )}
                 </CardHeader>

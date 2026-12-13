@@ -22,6 +22,7 @@ import {
 import { useTermsTranslation } from "@/hooks/useTermsTranslation";
 import { resolvePrice, formatPrice, perLevelLabel, type PricesMap } from "@/lib/coursePrice";
 import { getLocalizedCourseDescription, getLocalizedCourseTitle } from "@/lib/courseTranslations";
+import { htmlToPlainText } from "@/lib/richText";
 import { cn } from "@/lib/utils";
 
 interface Course {
@@ -114,7 +115,7 @@ const CoursesPage = () => {
     const matched = (courses || []).filter((course) => {
       const localizedTitle = getLocalizedCourseTitle(course, i18n.language, t);
       const localizedDescription = getLocalizedCourseDescription(course, i18n.language, t);
-      const searchText = [course.title, course.description, localizedTitle, localizedDescription]
+      const searchText = [course.title, htmlToPlainText(course.description), localizedTitle, localizedDescription]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();

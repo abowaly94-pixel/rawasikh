@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { useCourseTranslation } from "@/hooks/useCourseTranslation";
 import { useTranslation } from "react-i18next";
 import { fixTrailingPunctuation } from "@/lib/bidiText";
+import { htmlToPlainText } from "@/lib/richText";
 
 interface Props {
   id: string;
@@ -19,7 +20,7 @@ interface Props {
 const CourseTranslation = ({ id, title, description, updatedAt, children }: Props) => {
   const { translated, loading } = useCourseTranslation(
     id,
-    [title, description || ""],
+    [title, htmlToPlainText(description)],
     "ar",
     String(updatedAt || ""),
   );

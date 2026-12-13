@@ -14,6 +14,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { htmlToPlainText } from "@/lib/richText";
 import { 
   Star, BookOpen, Users, Calendar, Clock, 
   ArrowLeft, Video, DollarSign
@@ -479,7 +480,7 @@ const TeacherDetailsPage = () => {
                           <h3 className="font-bold mb-2">{course.title}</h3>
                           {course.description && (
                             <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
-                              {course.description}
+                              {htmlToPlainText(course.description)}
                             </p>
                           )}
                           <div className="flex items-center justify-between">

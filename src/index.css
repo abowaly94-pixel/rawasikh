@@ -614,6 +614,96 @@
   .sidebar-scroll::-webkit-scrollbar-thumb:hover {
     background: hsl(var(--gold) / 0.65);
   }
+
+  /* --- Rich text --------------------------------------------------------- */
+  /* Shared styling for the dashboard editor and the rendered course
+     description, so what the admin writes is what visitors see. */
+  .rich-text {
+    font-size: 0.9rem;
+    line-height: 1.9;
+  }
+  .rich-text > *:first-child {
+    margin-top: 0;
+  }
+  .rich-text > *:last-child {
+    margin-bottom: 0;
+  }
+  .rich-text p {
+    margin: 0.35rem 0;
+  }
+  .rich-text h1,
+  .rich-text h2,
+  .rich-text h3 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: hsl(var(--foreground));
+    margin: 0.9rem 0 0.35rem;
+  }
+  .rich-text h4,
+  .rich-text h5,
+  .rich-text h6 {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: hsl(var(--foreground));
+    margin: 0.75rem 0 0.3rem;
+  }
+  .rich-text ul,
+  .rich-text ol {
+    margin: 0.4rem 0;
+    padding-inline-start: 1.5rem;
+  }
+  .rich-text ul {
+    list-style: disc;
+  }
+  .rich-text ol {
+    list-style: decimal;
+  }
+  .rich-text li {
+    margin: 0.15rem 0;
+  }
+  .rich-text li > ul,
+  .rich-text li > ol {
+    margin: 0.15rem 0;
+  }
+  .rich-text blockquote {
+    border-inline-start: 3px solid hsl(var(--gold));
+    padding-inline-start: 0.85rem;
+    margin: 0.65rem 0;
+    color: hsl(var(--muted-foreground));
+  }
+  .rich-text a {
+    color: hsl(var(--primary));
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .rich-text strong,
+  .rich-text b {
+    font-weight: 700;
+  }
+  .rich-text em,
+  .rich-text i {
+    font-style: italic;
+  }
+  .rich-text u {
+    text-decoration: underline;
+  }
+  .rich-text s,
+  .rich-text strike {
+    text-decoration: line-through;
+  }
+
+  /* Placeholder for the contenteditable editor (`:empty` is unreliable). */
+  .rich-editor {
+    position: relative;
+  }
+  .rich-editor[data-empty="true"]::before {
+    content: attr(data-placeholder);
+    position: absolute;
+    inset-inline-start: 0.75rem;
+    top: 0.5rem;
+    color: hsl(var(--muted-foreground));
+    pointer-events: none;
+  }
 }
 
 @layer utilities {

@@ -7,7 +7,6 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +19,8 @@ import { Plus, Pencil, Trash2, BookOpen, Eye, EyeOff, Layers, Upload, X, ImageIc
 import MultiCurrencyPriceEditor from "@/components/MultiCurrencyPriceEditor";
 import type { PricesMap } from "@/lib/coursePrice";
 import CaptionsManager from "@/components/CaptionsManager";
+import RichTextEditor from "@/components/RichTextEditor";
+import { normalizeRichText } from "@/lib/richText";
 
 interface Course {
   id: string;
@@ -457,9 +458,15 @@ const ManageCoursesPage = () => {
       return;
     }
     if (editingCourse) {
-      updateMutation.mutate({ id: editingCourse.id, data: formData });
+      updateMutation.mutate({
+        id: editingCourse.id,
+        data: { ...formData, description: normalizeRichText(formData.description) },
+      });
     } else {
-      createMutation.mutate(formData);
+      createMutation.mutate({
+        ...formData,
+        description: normalizeRichText(formData.description),
+      });
     }
   };
 
@@ -549,14 +556,16 @@ const ManageCoursesPage = () => {
 
                 <div className="space-y-2">
                   <Label htmlFor="description">وصف الدورة التدريبية</Label>
-                  <Textarea
+                  <RichTextEditor
                     id="description"
-                    dir="auto"
                     value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    placeholder="أدخل وصف الدورة التدريبية"
-                    rows={4}
+                    onChange={(description) => setFormData({ ...formData, description })}
+                    placeholder="أدخل وصف الدورة التدريبية، ثم استخدم الأدوات بالأعلى لتنسيقه…"
+                    minHeight={170}
                   />
+                  <p className="text-xs text-muted-foreground">
+                    يدعم العناوين، النقاط والترقيم، المحاذاة، الروابط، والتنسيق الكامل — ويظهر بنفس الشكل في صفحة الدورة.
+                  </p>
                 </div>
 
                 <div className="space-y-2">

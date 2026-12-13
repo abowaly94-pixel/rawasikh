@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
@@ -27,6 +27,7 @@ import { useTranslation } from "react-i18next";
 import { resolvePrice, formatPrice, perLevelLabel, type PricesMap } from "@/lib/coursePrice";
 import { getLocalizedCourseDescription, getLocalizedCourseTitle } from "@/lib/courseTranslations";
 import { fixTrailingPunctuation } from "@/lib/bidiText";
+import { htmlToPlainText, isRichTextHtml, normalizeRichText } from "@/lib/richText";
 import { useCourseTranslation } from "@/hooks/useCourseTranslation";
 import {
   BookOpen,
@@ -397,14 +398,26 @@ const CourseDetailsPage = () => {
   const hasLegacyCourseOverride = !!course && legacyCourseTitle !== course.title;
   const { translated: autoCourseTranslated } = useCourseTranslation(
     course?.id,
-    [course?.title || "", course?.description || ""],
+    [course?.title || "", htmlToPlainText(course?.description || "")],
     "ar",
     String((course as any)?.updated_at || ""),
   );
   const courseTitle = hasLegacyCourseOverride ? legacyCourseTitle : (autoCourseTranslated[0] || legacyCourseTitle);
-  const courseDescription = hasLegacyCourseOverride ? legacyCourseDescription : (autoCourseTranslated[1] || legacyCourseDescription);
+  const sourceDescription = course?.description || legacyCourseDescription;
+  const courseDescription = hasLegacyCourseOverride
+    ? legacyCourseDescription
+    : i18n.language?.slice(0, 2) === "ar"
+      ? sourceDescription
+      : (autoCourseTranslated[1] || legacyCourseDescription);
   const isRtl = i18n.dir() === "rtl";
-  const safeCourseDescription = fixTrailingPunctuation(courseDescription, isRtl);
+  const courseDescriptionHtml = useMemo(() => {
+    // `fixTrailingPunctuation` only makes sense on plain text — an HTML string
+    // ends with a closing tag, so appending a mark there would do nothing.
+    const source = isRichTextHtml(courseDescription)
+      ? courseDescription
+      : fixTrailingPunctuation(courseDescription, isRtl);
+    return normalizeRichText(source);
+  }, [courseDescription, isRtl]);
 
   if (courseLoading) {
     return (
@@ -451,11 +464,11 @@ const CourseDetailsPage = () => {
       {course && (
         <Helmet>
           <title>{course.title} — رواسخ</title>
-          <meta name="description" content={(course.description || "").replace(/<[^>]+>/g, " ").slice(0, 160)} />
+          <meta name="description" content={htmlToPlainText(course.description).slice(0, 160)} />
           <link rel="canonical" href={`https://rawasikheg.com/courses/${course.id}`} />
           <meta property="og:type" content="website" />
           <meta property="og:title" content={course.title} />
-          <meta property="og:description" content={(course.description || "").replace(/<[^>]+>/g, " ").slice(0, 200)} />
+          <meta property="og:description" content={htmlToPlainText(course.description).slice(0, 200)} />
           <meta property="og:url" content={`https://rawasikheg.com/courses/${course.id}`} />
           {course.thumbnail_url && (
             <meta
@@ -488,7 +501,7 @@ const CourseDetailsPage = () => {
             {JSON.stringify(
               courseJsonLd({
                 name: course.title,
-                description: course.description,
+                description: htmlToPlainText(course.description),
                 image: course.thumbnail_url,
                 url: `/courses/${course.id}`,
                 price: typeof (course as { price?: number }).price === "number" ? (course as { price?: number }).price : null,
@@ -575,13 +588,12 @@ const CourseDetailsPage = () => {
 
                 <div className="rule-gold" aria-hidden />
 
-                {safeCourseDescription && (
-                  <p
-                    className="mt-4 text-[14.5px] leading-8 text-muted-foreground"
+                {courseDescriptionHtml && (
+                  <div
+                    className="rich-text mt-4 text-[14.5px] leading-8 text-muted-foreground"
                     dir={isRtl ? "rtl" : "ltr"}
-                  >
-                    {safeCourseDescription}
-                  </p>
+                    dangerouslySetInnerHTML={{ __html: courseDescriptionHtml }}
+                  />
                 )}
 
                 <div className="mt-6 flex flex-wrap gap-2.5">
