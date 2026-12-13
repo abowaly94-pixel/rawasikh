@@ -938,7 +938,11 @@ const ManageBlogPostsPage = () => {
               </div>
               <div>
                 <Label>رابط الصورة</Label>
-                <div className="flex gap-2">
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">
+                  المقاس المفضل: <span className="font-semibold text-foreground">1200×675 بكسل</span> (نسبة 16:9) — تُعرض بنفس النسبة في كروت المقالات وصفحة المقال.
+                  يُفضّل JPG أو WebP وأقل من 500 كيلوبايت (الحد الأقصى للرفع 10 ميجابايت).
+                </p>
+                <div className="mt-2 flex gap-2">
                   <Input
                     value={formData.image_url}
                     onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
