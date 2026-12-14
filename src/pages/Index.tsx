@@ -33,6 +33,7 @@ import PortfolioSection from "@/components/PortfolioSection";
 import CourseTranslation from "@/components/course/CourseTranslation";
 import Reveal from "@/components/site/Reveal";
 import SectionHeading from "@/components/site/SectionHeading";
+import ServiceShowcase from "@/components/site/ServiceShowcase";
 import Magnetic from "@/components/site/Magnetic";
 import CourseCard from "@/components/site/CourseCard";
 import SmartImage from "@/components/site/SmartImage";
@@ -656,6 +657,9 @@ const Index = () => {
             </Reveal>
           </div>
         </section>
+
+        {/* ================= SERVICE SHOWCASE ================= */}
+        <ServiceShowcase />
 
         {/* ================= IMPACT ================= */}
         <ImpactSection />

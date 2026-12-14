@@ -768,6 +768,15 @@
     translate: -30px 0;
   }
 
+  /* Variant rules above outrank the base "in" reset by specificity, so every
+     directional/rise/pop block used to keep its start offset forever. Reset
+     translate/scale for any variant once the reveal has played. */
+  .reveal[data-reveal="in"][data-variant],
+  html[dir="rtl"] .reveal[data-reveal="in"][data-variant] {
+    translate: none;
+    scale: none;
+  }
+
   /* The gold rule draws itself when its section enters the viewport. */
   .reveal .rule-gold {
     transform: scaleX(0);

@@ -1,0 +1,872 @@
+/* ========================================================================== */
+/*  Service showcase                                                          */
+/*  A Blendy-style arch carousel rebuilt for the Rawasikh homepage. The stage  */
+/*  is laid out in design units (1440x800 desktop, 640x960 mobile) so every    */
+/*  proportion survives any viewport.                                         */
+/* ========================================================================== */
+
+.svc-showcase {
+  --svc-ink: hsl(var(--ink));
+  --svc-gold: hsl(var(--gold));
+  --svc-gold-deep: hsl(var(--gold-strong));
+  --svc-gold-soft: hsl(var(--gold-soft));
+  --svc-paper: hsl(var(--paper));
+}
+
+.svc-showcase-glow {
+  background:
+    radial-gradient(70% 54% at 82% 4%, hsl(var(--primary) / 0.1) 0%, transparent 64%),
+    radial-gradient(58% 46% at 6% 96%, hsl(var(--gold) / 0.14) 0%, transparent 66%);
+}
+
+.svc-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  max-width: 1080px;
+  margin-inline: auto;
+  margin-bottom: 1.9rem;
+}
+
+.svc-head-copy {
+  max-width: 660px;
+  text-align: center;
+}
+
+.svc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--svc-gold-deep);
+}
+
+.svc-kicker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #f6e7c0, var(--svc-gold));
+  box-shadow: 0 0 0 3px hsl(var(--gold) / 0.14);
+}
+
+.svc-title {
+  margin-top: 0.65rem;
+  font-size: clamp(27px, 3.2vw, 40px);
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: hsl(var(--foreground));
+  text-wrap: balance;
+}
+
+.svc-sub {
+  max-width: 560px;
+  margin: 0.9rem auto 0;
+  font-size: 15px;
+  line-height: 1.9;
+  color: hsl(var(--muted-foreground));
+}
+
+.svc-tabs {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: clamp(12px, 2.4vw, 34px);
+  max-width: 100%;
+  padding: 8px 12px 10px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 14px;
+  background: hsl(0 0% 100% / 0.62);
+  box-shadow: 0 10px 30px -22px hsl(var(--ink) / 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.svc-tab {
+  position: relative;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: hsl(var(--ink) / 0.52);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.35s ease;
+}
+
+.svc-tab:hover {
+  color: hsl(var(--ink) / 0.82);
+}
+
+.svc-tab[aria-selected="true"] {
+  color: var(--svc-ink);
+}
+
+.svc-underline {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--svc-gold-deep), var(--svc-gold));
+  transition:
+    transform 0.6s cubic-bezier(0.65, 0, 0.35, 1),
+    width 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* ------------------------------ stage ----------------------------------- */
+
+.svc-stage {
+  --u: calc(100vw / 1440);
+  --ax: calc(var(--u) * -470);
+  position: relative;
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;
+  aspect-ratio: 1440 / 800;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid hsl(var(--gold) / 0.34);
+  border-radius: 30px;
+  background: hsl(var(--paper));
+  box-shadow:
+    0 0 0 6px hsl(var(--paper)),
+    0 0 0 7px hsl(var(--gold) / 0.18),
+    0 38px 80px -44px hsl(var(--ink) / 0.46),
+    0 2px 0 hsl(0 0% 100% / 0.8) inset;
+}
+
+.svc-stage:focus-visible {
+  outline: 2px solid var(--svc-gold);
+  outline-offset: -4px;
+}
+
+.svc-slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow: hidden;
+  background: var(--svc-bg, hsl(var(--paper)));
+}
+
+.svc-slide.is-active {
+  display: block;
+  z-index: 2;
+}
+
+.svc-slide.is-under {
+  display: block;
+  z-index: 1;
+}
+
+.svc-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(78% 58% at 50% 12%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 72%),
+    radial-gradient(52% 46% at 50% 94%, var(--svc-tint), rgba(255, 255, 255, 0) 74%);
+}
+
+.svc-slide::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.36;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='76'%3E%3Cpath d='M38 0 76 38 38 76 0 38Z' fill='none' stroke='%2313294E' stroke-opacity='.07'/%3E%3Cpath d='M38 12 64 38 38 64 12 38Z' fill='none' stroke='%23B8862B' stroke-opacity='.06'/%3E%3C/svg%3E");
+}
+
+.svc-frame {
+  position: absolute;
+  inset: 0;
+}
+
+.svc-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.svc-layer-word {
+  z-index: 1;
+}
+
+.svc-layer-shadow {
+  z-index: 2;
+}
+
+.svc-layer-photo {
+  z-index: 3;
+}
+
+.svc-layer-chips {
+  z-index: 4;
+}
+
+.svc-layer-ornament {
+  z-index: 5;
+}
+
+/* ------------------------- giant service word --------------------------- */
+
+.svc-word {
+  position: absolute;
+  top: calc(400 * var(--u));
+  right: calc(56 * var(--u));
+  transform: translateY(-50%);
+  display: block;
+  font-size: calc(220 * var(--u));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  text-align: right;
+  color: hsl(var(--ink) / 0.93);
+  text-shadow: 0 calc(2 * var(--u)) 0 hsl(0 0% 100% / 0.22);
+  user-select: none;
+}
+
+.svc-desc {
+  position: absolute;
+  left: 50%;
+  top: calc(680 * var(--u));
+  width: calc(640 * var(--u));
+  margin: 0;
+  transform: translateX(-50%);
+  font-size: max(13px, calc(19 * var(--u)));
+  font-weight: 500;
+  line-height: 1.85;
+  text-align: center;
+  color: hsl(var(--ink) / 0.68);
+}
+
+/* ---------------------------- arch photo -------------------------------- */
+
+.svc-arch-ring {
+  position: absolute;
+  left: calc(50% + var(--ax));
+  top: calc(134 * var(--u));
+  width: calc(380 * var(--u));
+  height: calc(480 * var(--u));
+  transform: translateX(-50%);
+  border: calc(1 * var(--u)) solid hsl(var(--gold) / 0.45);
+  border-radius: calc(190 * var(--u)) calc(190 * var(--u)) calc(40 * var(--u)) calc(40 * var(--u));
+  pointer-events: none;
+}
+
+.svc-arch-ring.inner {
+  top: calc(142 * var(--u));
+  width: calc(364 * var(--u));
+  height: calc(464 * var(--u));
+  border-color: hsl(var(--gold) / 0.22);
+  border-radius: calc(182 * var(--u)) calc(182 * var(--u)) calc(34 * var(--u)) calc(34 * var(--u));
+}
+
+.svc-arch {
+  position: absolute;
+  left: calc(50% + var(--ax));
+  top: calc(150 * var(--u));
+  width: calc(348 * var(--u));
+  height: calc(448 * var(--u));
+  transform: translateX(-50%);
+  overflow: hidden;
+  border: calc(5 * var(--u)) solid rgba(252, 248, 238, 0.94);
+  border-radius: calc(174 * var(--u)) calc(174 * var(--u)) calc(26 * var(--u)) calc(26 * var(--u));
+  background: #e7dfd1;
+  box-shadow:
+    0 calc(30 * var(--u)) calc(54 * var(--u)) calc(-18 * var(--u)) rgba(19, 41, 78, 0.34),
+    0 calc(2 * var(--u)) 0 rgba(255, 255, 255, 0.5) inset;
+}
+
+.svc-arch img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.92) contrast(1.02);
+}
+
+.svc-arch::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(19, 41, 78, 0.1),
+    rgba(19, 41, 78, 0) 30%,
+    rgba(19, 41, 78, 0) 70%,
+    rgba(19, 41, 78, 0.18)
+  );
+}
+
+/* --------------------------- gilded shelf ------------------------------- */
+
+.svc-shelf {
+  position: absolute;
+  left: calc(50% + var(--ax));
+  top: calc(604 * var(--u));
+  width: calc(452 * var(--u));
+  height: calc(15 * var(--u));
+  transform: translateX(-50%);
+  border: 1px solid rgba(120, 86, 24, 0.55);
+  border-radius: calc(4 * var(--u));
+  background: linear-gradient(
+    to bottom,
+    #f6e7c4 0%,
+    #e3c489 26%,
+    #c39545 58%,
+    #9a6d22 100%
+  );
+  box-shadow:
+    0 calc(2 * var(--u)) 0 rgba(255, 252, 240, 0.7) inset,
+    0 calc(-2 * var(--u)) 0 rgba(90, 60, 10, 0.28) inset,
+    0 calc(12 * var(--u)) calc(26 * var(--u)) calc(-10 * var(--u)) rgba(19, 41, 78, 0.45);
+  z-index: 1;
+}
+
+.svc-shelf::before {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 100%;
+  height: calc(4 * var(--u));
+  border-radius: 0 0 calc(3 * var(--u)) calc(3 * var(--u));
+  background: linear-gradient(to bottom, rgba(154, 109, 34, 0.8), rgba(154, 109, 34, 0));
+}
+
+.svc-shelf::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(9 * var(--u));
+  height: calc(9 * var(--u));
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  background: linear-gradient(135deg, #fbf2da, #c89b4b);
+  box-shadow:
+    0 0 0 calc(3 * var(--u)) rgba(248, 242, 230, 0.85),
+    0 calc(2 * var(--u)) calc(6 * var(--u)) rgba(90, 60, 10, 0.45);
+}
+
+.svc-shelf i {
+  position: absolute;
+  top: 100%;
+  width: calc(9 * var(--u));
+  height: calc(24 * var(--u));
+  background: linear-gradient(to bottom, #a87a2a, #7c5716);
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.35) inset;
+}
+
+.svc-shelf i:first-child {
+  left: 15%;
+}
+
+.svc-shelf i:last-child {
+  right: 15%;
+}
+
+.svc-floor {
+  position: absolute;
+  left: calc(50% + var(--ax));
+  top: calc(626 * var(--u));
+  width: calc(430 * var(--u));
+  height: calc(42 * var(--u));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    rgba(19, 41, 78, 0.3),
+    rgba(19, 41, 78, 0.12) 55%,
+    rgba(19, 41, 78, 0)
+  );
+  filter: blur(calc(4 * var(--u)));
+}
+
+/* ---------------------------- floating chips ----------------------------- */
+
+.svc-chip {
+  position: absolute;
+}
+
+.svc-chip:nth-child(1) {
+  left: calc(120 * var(--u));
+  top: calc(105 * var(--u));
+}
+
+.svc-chip:nth-child(2) {
+  right: calc(120 * var(--u));
+  top: calc(100 * var(--u));
+}
+
+.svc-chip:nth-child(3) {
+  left: calc(120 * var(--u));
+  top: calc(690 * var(--u));
+}
+
+.svc-chip:nth-child(4) {
+  right: calc(120 * var(--u));
+  top: calc(600 * var(--u));
+}
+
+.svc-chip:nth-child(5) {
+  left: calc(760 * var(--u));
+  top: calc(560 * var(--u));
+}
+
+.svc-chip-inner {
+  display: flex;
+  align-items: center;
+  gap: calc(9 * var(--u));
+  padding: calc(11 * var(--u)) calc(15 * var(--u));
+  border: 1px solid rgba(19, 41, 78, 0.12);
+  border-radius: calc(12 * var(--u));
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow:
+    0 calc(12 * var(--u)) calc(26 * var(--u)) rgba(19, 41, 78, 0.09),
+    0 calc(1 * var(--u)) 0 rgba(255, 255, 255, 0.9) inset;
+  font-size: max(12px, calc(18 * var(--u)));
+  font-weight: 600;
+  line-height: 1.3;
+  color: rgba(19, 41, 78, 0.82);
+  white-space: nowrap;
+  transform-origin: 50% 50%;
+  animation: svc-bob var(--svc-bob, 4s) ease-in-out var(--svc-delay, 0s) infinite alternate;
+  will-change: transform;
+}
+
+.svc-chip-dot {
+  flex: none;
+  width: calc(6 * var(--u));
+  height: calc(6 * var(--u));
+  border-radius: 50%;
+  background: var(--svc-gold);
+  box-shadow: 0 0 0 calc(3 * var(--u)) rgba(184, 134, 43, 0.14);
+}
+
+@keyframes svc-bob {
+  from {
+    transform: translateY(calc(-6 * var(--u))) rotate(-1.2deg);
+  }
+  to {
+    transform: translateY(calc(6 * var(--u))) rotate(1.2deg);
+  }
+}
+
+/* ----------------------------- ornaments -------------------------------- */
+
+.svc-ornament {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 42% 38%, rgba(255, 242, 212, 0.55), rgba(255, 242, 212, 0) 58%),
+    radial-gradient(circle at 55% 55%, rgba(184, 134, 43, 0.16), rgba(184, 134, 43, 0.05) 55%, rgba(184, 134, 43, 0) 74%);
+  filter: blur(calc(18 * var(--u)));
+}
+
+.svc-ornament.one {
+  left: calc(-70 * var(--u));
+  top: calc(-90 * var(--u));
+  width: calc(360 * var(--u));
+  height: calc(360 * var(--u));
+}
+
+.svc-ornament.two {
+  left: calc(1150 * var(--u));
+  top: calc(470 * var(--u));
+  width: calc(330 * var(--u));
+  height: calc(330 * var(--u));
+}
+
+.svc-noise {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+}
+
+/* ----------------------------- controls --------------------------------- */
+
+.svc-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1080px;
+  margin: 1.35rem auto 0;
+}
+
+.svc-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.72rem 1.35rem;
+  border-radius: 999px;
+  background: hsl(var(--foreground));
+  color: hsl(var(--background));
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 14px 30px -18px hsl(var(--ink) / 0.65);
+  transition:
+    background-color 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.svc-cta:hover {
+  background: var(--svc-gold-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 18px 32px -18px hsl(var(--gold-strong) / 0.7);
+}
+
+.svc-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.svc-count {
+  margin-inline-end: 0.35rem;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  color: hsl(var(--muted-foreground));
+}
+
+.svc-arrow {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid hsl(var(--border));
+  border-radius: 50%;
+  background: hsl(0 0% 100% / 0.78);
+  color: var(--svc-ink);
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease;
+}
+
+.svc-arrow:hover {
+  border-color: hsl(var(--ink));
+  background: hsl(var(--ink));
+  color: hsl(var(--paper));
+}
+
+.svc-tab:focus-visible,
+.svc-cta:focus-visible,
+.svc-arrow:focus-visible {
+  outline: 2px solid var(--svc-gold);
+  outline-offset: 3px;
+}
+
+/* -------------------------- section ledge ------------------------------- */
+
+.svc-ledge {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 22px;
+  pointer-events: none;
+}
+
+.svc-ledge::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 6px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    hsl(var(--gold) / 0.5) 15%,
+    hsl(var(--gold) / 0.5) 85%,
+    transparent 100%
+  );
+}
+
+.svc-ledge::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 10px;
+  background-image:
+    repeating-linear-gradient(90deg, hsl(0 0% 100% / 0.14) 0 1px, transparent 1px 48px),
+    linear-gradient(to bottom, #f1dfb3 0%, #d8b36d 26%, #b8862b 62%, #8e6519 100%);
+  box-shadow:
+    0 -1px 0 hsl(0 0% 100% / 0.55) inset,
+    0 -16px 34px -20px hsl(var(--ink) / 0.42);
+}
+
+.svc-ledge-gem {
+  position: absolute;
+  left: 50%;
+  bottom: 5px;
+  z-index: 2;
+  width: 13px;
+  height: 13px;
+  transform: translateX(-50%) rotate(45deg);
+  border: 1px solid hsl(0 0% 100% / 0.7);
+  background: linear-gradient(135deg, #fbf3de, #c79a48);
+  box-shadow:
+    0 0 0 4px hsl(var(--paper)),
+    0 4px 8px hsl(var(--ink) / 0.2);
+}
+
+/* Keep the tab strip native to the dark surface instead of a bright pill. */
+.dark .svc-tabs {
+  border-color: hsl(var(--border));
+  background: hsl(var(--card) / 0.72);
+}
+
+.dark .svc-tab {
+  color: hsl(var(--foreground) / 0.6);
+}
+
+.dark .svc-tab:hover {
+  color: hsl(var(--foreground) / 0.9);
+}
+
+.dark .svc-tab[aria-selected="true"] {
+  color: hsl(var(--foreground));
+}
+
+/* ------------------------------ desktop --------------------------------- */
+
+@media (min-width: 900px) {
+  .svc-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 3rem;
+  }
+
+  .svc-head-copy {
+    text-align: start;
+  }
+
+  .svc-sub {
+    margin-inline: 0;
+  }
+
+  .svc-head .rule-gold {
+    margin-inline: 0;
+  }
+
+  .svc-tabs {
+    align-self: flex-end;
+    flex: none;
+    padding: 12px 20px 14px;
+    border-radius: 18px;
+    gap: clamp(16px, 2.4vw, 34px);
+  }
+
+  .svc-tab {
+    font-size: 13.5px;
+  }
+}
+
+/* ------------------------------- mobile --------------------------------- */
+
+@media (max-width: 899px) {
+  .svc-head-copy,
+  .svc-sub {
+    margin-inline: auto;
+  }
+
+  .svc-head .rule-gold {
+    margin-inline: auto;
+  }
+
+  .svc-stage {
+    --u: calc(100vw / 640);
+    --ax: 0px;
+    max-width: 430px;
+    aspect-ratio: 640 / 960;
+    border-radius: 24px;
+    box-shadow:
+      0 0 0 4px hsl(var(--paper)),
+      0 0 0 5px hsl(var(--gold) / 0.16),
+      0 28px 60px -34px hsl(var(--ink) / 0.42),
+      0 2px 0 hsl(0 0% 100% / 0.8) inset;
+  }
+
+  .svc-word {
+    top: calc(124 * var(--u));
+    left: 50%;
+    right: auto;
+    transform: translate(-50%, -50%);
+    font-size: calc(96 * var(--u));
+    text-align: center;
+  }
+
+  .svc-arch-ring {
+    top: calc(194 * var(--u));
+    height: calc(592 * var(--u));
+  }
+
+  .svc-arch-ring.inner {
+    top: calc(202 * var(--u));
+    height: calc(576 * var(--u));
+  }
+
+  .svc-arch {
+    top: calc(210 * var(--u));
+    height: calc(560 * var(--u));
+  }
+
+  .svc-shelf {
+    top: calc(776 * var(--u));
+    width: calc(438 * var(--u));
+  }
+
+  .svc-floor {
+    top: calc(788 * var(--u));
+    width: calc(420 * var(--u));
+  }
+
+  .svc-desc {
+    top: calc(806 * var(--u));
+    width: calc(566 * var(--u));
+    font-size: max(13px, calc(21 * var(--u)));
+    line-height: 1.85;
+  }
+
+  .svc-chip:nth-child(n + 3) {
+    display: none;
+  }
+
+  .svc-chip:nth-child(1) {
+    left: calc(18 * var(--u));
+    top: calc(300 * var(--u));
+  }
+
+  .svc-chip:nth-child(2) {
+    left: auto;
+    right: calc(18 * var(--u));
+    top: calc(318 * var(--u));
+  }
+
+  .svc-chip-inner {
+    gap: calc(8 * var(--u));
+    padding: max(6px, calc(10 * var(--u))) max(9px, calc(14 * var(--u)));
+    font-size: max(10px, calc(20 * var(--u)));
+  }
+
+  .svc-chip-dot {
+    width: max(4px, calc(6 * var(--u)));
+    height: max(4px, calc(6 * var(--u)));
+  }
+
+  .svc-ornament.one {
+    left: calc(-70 * var(--u));
+    top: calc(-90 * var(--u));
+    width: calc(300 * var(--u));
+    height: calc(300 * var(--u));
+  }
+
+  .svc-ornament.two {
+    left: calc(390 * var(--u));
+    top: calc(590 * var(--u));
+    width: calc(250 * var(--u));
+    height: calc(250 * var(--u));
+  }
+
+  .svc-tabs {
+    gap: clamp(10px, 3.2vw, 18px);
+    padding: 8px 12px 10px;
+    border-radius: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .svc-underline {
+    height: 1.5px;
+  }
+
+  .svc-controls {
+    margin-top: 1.15rem;
+  }
+
+  .svc-arrow {
+    width: 42px;
+    height: 42px;
+  }
+
+  .svc-cta {
+    padding: 0.62rem 1.1rem;
+    font-size: 12.5px;
+  }
+
+  .svc-ledge {
+    height: 18px;
+  }
+
+  .svc-ledge::after {
+    height: 8px;
+  }
+
+  .svc-ledge-gem {
+    bottom: 4px;
+    width: 11px;
+    height: 11px;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 899px) {
+  .svc-stage {
+    max-width: 520px;
+  }
+}
+
+@media (max-width: 419px) {
+  .svc-count {
+    display: none;
+  }
+
+  .svc-arrow {
+    width: 39px;
+    height: 39px;
+  }
+
+  .svc-cta {
+    padding: 0.58rem 0.95rem;
+    font-size: 12px;
+  }
+}
+
+/* ------------------------------ motion ---------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .svc-chip-inner {
+    animation: none !important;
+  }
+
+  .svc-underline,
+  .svc-cta,
+  .svc-arrow,
+  .svc-tab {
+    transition: none !important;
+  }
+}

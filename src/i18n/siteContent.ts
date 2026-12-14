@@ -137,6 +137,45 @@ export const siteContent = {
       closingDesc: "فريق خدمة العملاء جاهز للرد على استفساراتك عبر واتساب أو الهاتف.",
       closingCall: "اتصل بنا الآن",
     },
+    showcase: {
+      badge: "مساراتنا",
+      title: "أربعة مسارات،",
+      titleHighlight: "خبرة واحدة",
+      description:
+        "اختر المسار الذي يناسبك، وشاهد كيف تتحول الخدمة إلى تجربة عملية واضحة من أول خطوة.",
+      cta: "استكشف المسار",
+      prev: "المسار السابق",
+      next: "المسار التالي",
+      tablist: "مسارات رواسخ",
+      training: {
+        tab: "التدريب",
+        word: "التدريب",
+        description:
+          "برامج تدريبية عملية بشهادات معتمدة ومدربين خبراء، تصنع فرقًا حقيقيًا في مسارك المهني.",
+        chips: ["شهادات معتمدة", "تدريب مهني", "تنمية بشرية", "مدربون خبراء", "تحويل رقمي"],
+      },
+      academic: {
+        tab: "الأكاديمي",
+        word: "الأكاديمي",
+        description:
+          "من الفكرة الأولى إلى البحث الجاهز: نسخ وتنسيق، تدقيق لغوي، ومراجعة علمية بخبرة أكاديمية.",
+        chips: ["تنسيق الرسائل", "مراجعة علمية", "تدقيق لغوي", "عروض تقديمية", "هياكل البحث"],
+      },
+      translation: {
+        tab: "الترجمة",
+        word: "الترجمة",
+        description:
+          "ترجمة أكاديمية وتقنية ومحتوى بدقة عالية، تحفظ المعنى وروح النص وخصوصية المصطلح.",
+        chips: ["ترجمة أكاديمية", "ترجمة تقنية", "ترجمة محتوى", "مطبوعات", "تعريب"],
+      },
+      digital: {
+        tab: "الحلول الرقمية",
+        word: "الحلول",
+        description:
+          "منصات تعليمية متكاملة ومواقع وتطبيقات وأنظمة إدارية، مبنية لتدير مؤسستك باحتراف.",
+        chips: ["منصات LMS", "تطبيقات الجوال", "مواقع إلكترونية", "أنظمة ERP", "تحول رقمي"],
+      },
+    },
   },
   en: {
     heroImageAlt: "A university student holding his books with a smile at Rawasikh",
@@ -270,6 +309,69 @@ export const siteContent = {
       closingTitle: "Need help right now?",
       closingDesc: "Our customer care team is ready to answer on WhatsApp or by phone.",
       closingCall: "Call us now",
+    },
+    showcase: {
+      badge: "Our tracks",
+      title: "Four tracks,",
+      titleHighlight: "one expertise",
+      description:
+        "Choose the track that fits you and see how each service becomes a clear, practical experience from the first step.",
+      cta: "Explore the track",
+      prev: "Previous track",
+      next: "Next track",
+      tablist: "Rawasikh tracks",
+      training: {
+        tab: "Training",
+        word: "Training",
+        description:
+          "Hands-on training programmes with accredited certificates and expert trainers, built to make a real difference in your career.",
+        chips: [
+          "Accredited certificates",
+          "Professional training",
+          "Human development",
+          "Expert trainers",
+          "Digital transformation",
+        ],
+      },
+      academic: {
+        tab: "Academic",
+        word: "Academic",
+        description:
+          "From the first idea to a submission-ready thesis: formatting, language editing and academic review with specialist oversight.",
+        chips: [
+          "Thesis formatting",
+          "Academic review",
+          "Language editing",
+          "Presentations",
+          "Research outlines",
+        ],
+      },
+      translation: {
+        tab: "Translation",
+        word: "Translation",
+        description:
+          "Academic, technical and content translation delivered with precision, protecting meaning, tone and terminology.",
+        chips: [
+          "Academic translation",
+          "Technical translation",
+          "Content translation",
+          "Print-ready",
+          "Localisation",
+        ],
+      },
+      digital: {
+        tab: "Digital solutions",
+        word: "Digital",
+        description:
+          "Integrated learning platforms, websites, apps and management systems built to run your institution professionally.",
+        chips: [
+          "LMS platforms",
+          "Mobile apps",
+          "Websites",
+          "ERP systems",
+          "Digital transformation",
+        ],
+      },
     },
   },
   fr: {
@@ -405,6 +507,69 @@ export const siteContent = {
       closingDesc: "Notre équipe est prête à répondre sur WhatsApp ou par téléphone.",
       closingCall: "Appelez-nous",
     },
+    showcase: {
+      badge: "Nos parcours",
+      title: "Quatre parcours,",
+      titleHighlight: "une expertise",
+      description:
+        "Choisissez le parcours qui vous convient et découvrez comment chaque service devient une expérience concrète, claire dès la première étape.",
+      cta: "Découvrir le parcours",
+      prev: "Parcours précédent",
+      next: "Parcours suivant",
+      tablist: "Parcours Rawasikh",
+      training: {
+        tab: "Formation",
+        word: "Formation",
+        description:
+          "Des programmes pratiques avec certificats accrédités et formateurs experts, conçus pour transformer réellement votre carrière.",
+        chips: [
+          "Certificats accrédités",
+          "Formation professionnelle",
+          "Développement humain",
+          "Formateurs experts",
+          "Transformation digitale",
+        ],
+      },
+      academic: {
+        tab: "Académique",
+        word: "Académique",
+        description:
+          "De la première idée au mémoire prêt à déposer : mise en forme, correction linguistique et révision académique encadrée.",
+        chips: [
+          "Mise en forme du mémoire",
+          "Révision académique",
+          "Correction linguistique",
+          "Présentations",
+          "Plans de recherche",
+        ],
+      },
+      translation: {
+        tab: "Traduction",
+        word: "Traduction",
+        description:
+          "Traduction académique, technique et de contenu d'une grande précision, respectant le sens, le ton et la terminologie.",
+        chips: [
+          "Traduction académique",
+          "Traduction technique",
+          "Traduction de contenu",
+          "Prêt à imprimer",
+          "Localisation",
+        ],
+      },
+      digital: {
+        tab: "Solutions numériques",
+        word: "Numérique",
+        description:
+          "Plateformes d'apprentissage intégrées, sites, applications et systèmes de gestion conçus pour piloter votre institution avec professionnalisme.",
+        chips: [
+          "Plateformes LMS",
+          "Applications mobiles",
+          "Sites web",
+          "Systèmes ERP",
+          "Transformation digitale",
+        ],
+      },
+    },
   },
   ur: {
     heroImageAlt: "رواسخ میں کتابیں تھامے مسکراتا ایک یونیورسٹی طالب علم",
@@ -538,6 +703,45 @@ export const siteContent = {
       closingTitle: "فوری مدد چاہیے؟",
       closingDesc: "ہماری ٹیم واٹس ایپ یا فون پر جواب دینے کے لیے تیار ہے۔",
       closingCall: "ابھی کال کریں",
+    },
+    showcase: {
+      badge: "ہمارے شعبے",
+      title: "چار شعبے،",
+      titleHighlight: "ایک مہارت",
+      description:
+        "اپنا موزوں شعبہ منتخب کریں اور دیکھیں کہ ہر خدمت پہلے قدم سے ایک واضح، عملی تجربہ کیسے بنتی ہے۔",
+      cta: "شعبہ دیکھیں",
+      prev: "پچھلا شعبہ",
+      next: "اگلا شعبہ",
+      tablist: "رواسخ کے شعبے",
+      training: {
+        tab: "تربیت",
+        word: "تربیت",
+        description:
+          "عملی تربیتی پروگرام، تسلیم شدہ اسناد اور ماہر تربیت کاروں کے ساتھ، جو آپ کے کیریئر میں حقیقی فرق پیدا کرتے ہیں۔",
+        chips: ["تسلیم شدہ اسناد", "پیشہ ورانہ تربیت", "انسانی ترقی", "ماہر تربیت کار", "ڈیجیٹل تبدیلی"],
+      },
+      academic: {
+        tab: "اکیڈمک",
+        word: "اکیڈمک",
+        description:
+          "پہلے خیال سے تیار تحقیق تک: تھیسس کی تیاری، زبان کی درستی اور ماہرانہ علمی جائزہ۔",
+        chips: ["تھیسس کی تیاری", "علمی جائزہ", "زبان کی درستی", "پریزنٹیشنز", "ریسرچ خاکے"],
+      },
+      translation: {
+        tab: "ترجمہ",
+        word: "ترجمہ",
+        description:
+          "علمی، تکنیکی اور مواد کا درست ترجمہ، جو معنی، لہجے اور اصطلاحات کو محفوظ رکھتا ہے۔",
+        chips: ["علمی ترجمہ", "تکنیکی ترجمہ", "مواد کا ترجمہ", "چھپائی کے لیے تیار", "مقامی بندی"],
+      },
+      digital: {
+        tab: "ڈیجیٹل حل",
+        word: "ڈیجیٹل",
+        description:
+          "مکمل تعلیمی پلیٹ فارمز، ویب سائٹس، ایپس اور انتظامی نظام، جو آپ کے ادارے کو پیشہ ورانہ انداز میں چلائیں۔",
+        chips: ["LMS پلیٹ فارمز", "موبائل ایپس", "ویب سائٹس", "ERP نظام", "ڈیجیٹل تبدیلی"],
+      },
     },
   },
 } as const;
