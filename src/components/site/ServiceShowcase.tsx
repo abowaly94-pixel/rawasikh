@@ -532,8 +532,12 @@ const ServiceShowcase = () => {
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    /* Remember where the gesture began, but never pause here: a touch that
+       starts on the stage is usually the beginning of a vertical page scroll,
+       and a 6s autoplay hold on every scroll made the first slide feel stuck.
+       A real horizontal swipe pauses when it commits, in the pointerup
+       handler below. */
     pointerStart.current = { x: event.clientX, y: event.clientY };
-    pause();
   };
 
   const activeSlide = slides[active];
@@ -609,8 +613,12 @@ const ServiceShowcase = () => {
           tabIndex={0}
           onKeyDown={handleStageKeyDown}
           onPointerDown={handlePointerDown}
-          onPointerEnter={() => setHovered(true)}
-          onPointerLeave={() => setHovered(false)}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") setHovered(true);
+          }}
+          onPointerLeave={(event) => {
+            if (event.pointerType === "mouse") setHovered(false);
+          }}
           onFocusCapture={() => setFocusWithin(true)}
           onBlurCapture={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
