@@ -52,16 +52,6 @@
   box-shadow: 0 0 0 3px hsl(var(--gold) / 0.14);
 }
 
-.svc-title {
-  margin-top: 0.65rem;
-  font-size: clamp(27px, 3.2vw, 40px);
-  font-weight: 700;
-  line-height: 1.5;
-  letter-spacing: -0.01em;
-  color: hsl(var(--foreground));
-  text-wrap: balance;
-}
-
 .svc-sub {
   max-width: 560px;
   margin: 0.9rem auto 0;

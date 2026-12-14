@@ -37,8 +37,6 @@ type SlideCopy = {
 
 type ShowcaseCopy = {
   badge: string;
-  title: string;
-  titleHighlight: string;
   description: string;
   cta: string;
   prev: string;
@@ -547,7 +545,7 @@ const ServiceShowcase = () => {
     <section
       ref={sectionRef}
       className="svc-showcase relative overflow-hidden bg-paper pb-0 pt-14 md:pt-20"
-      aria-labelledby={`${uid}-showcase-title`}
+      aria-label={copy.badge}
     >
       <div className="svc-showcase-glow pointer-events-none absolute inset-0" aria-hidden />
       <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.03]" aria-hidden />
@@ -559,11 +557,6 @@ const ServiceShowcase = () => {
               <span className="svc-kicker-dot" aria-hidden />
               {copy.badge}
             </span>
-            <h2 id={`${uid}-showcase-title`} className="svc-title">
-              {copy.title}{" "}
-              <span className="text-gradient-brand">{copy.titleHighlight}</span>
-            </h2>
-            <span className="rule-gold" aria-hidden />
             <p className="svc-sub">{copy.description}</p>
           </div>
 

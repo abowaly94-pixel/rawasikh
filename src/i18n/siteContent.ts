@@ -139,8 +139,6 @@ export const siteContent = {
     },
     showcase: {
       badge: "مساراتنا",
-      title: "أربعة مسارات،",
-      titleHighlight: "خبرة واحدة",
       description:
         "اختر المسار الذي يناسبك، وشاهد كيف تتحول الخدمة إلى تجربة عملية واضحة من أول خطوة.",
       cta: "استكشف المسار",
@@ -312,8 +310,6 @@ export const siteContent = {
     },
     showcase: {
       badge: "Our tracks",
-      title: "Four tracks,",
-      titleHighlight: "one expertise",
       description:
         "Choose the track that fits you and see how each service becomes a clear, practical experience from the first step.",
       cta: "Explore the track",
@@ -509,8 +505,6 @@ export const siteContent = {
     },
     showcase: {
       badge: "Nos parcours",
-      title: "Quatre parcours,",
-      titleHighlight: "une expertise",
       description:
         "Choisissez le parcours qui vous convient et découvrez comment chaque service devient une expérience concrète, claire dès la première étape.",
       cta: "Découvrir le parcours",
@@ -706,8 +700,6 @@ export const siteContent = {
     },
     showcase: {
       badge: "ہمارے شعبے",
-      title: "چار شعبے،",
-      titleHighlight: "ایک مہارت",
       description:
         "اپنا موزوں شعبہ منتخب کریں اور دیکھیں کہ ہر خدمت پہلے قدم سے ایک واضح، عملی تجربہ کیسے بنتی ہے۔",
       cta: "شعبہ دیکھیں",
