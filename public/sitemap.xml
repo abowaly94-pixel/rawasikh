@@ -2,85 +2,85 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://rawasikheg.com/</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/courses</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/teachers</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/store</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/blog</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/services</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/academic-services</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/digital-solutions</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/portfolio</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/level-assessment</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/evaluation-tests</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/about</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/contact</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/policies</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.4</priority>
   </url>
@@ -97,6 +97,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://rawasikheg.com/courses/969d2d35-cfce-4a9b-9d56-689d68a35439</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://rawasikheg.com/courses/d64f9b16-3351-48b1-895c-734f87a45112</loc>
     <lastmod>2026-08-22</lastmod>
     <changefreq>weekly</changefreq>
@@ -105,6 +111,12 @@
   <url>
     <loc>https://rawasikheg.com/courses/8ba88344-5653-4966-8f31-cf39e55f314c</loc>
     <lastmod>2026-07-09</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rawasikheg.com/courses/c26cde30-f414-40f1-9b3f-e074f1696589</loc>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -121,62 +133,92 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://rawasikheg.com/courses/c26cde30-f414-40f1-9b3f-e074f1696589</loc>
-    <lastmod>2026-10-19</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
+    <loc>https://rawasikheg.com/blog/68f24998-85b9-46a0-b429-b8b0fc45ba08</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/blog/b159b716-5f46-4223-aea5-cadb7961c0c1</loc>
-    <lastmod>2026-11-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://rawasikheg.com/blog/68f24998-85b9-46a0-b429-b8b0fc45ba08</loc>
-    <lastmod>2026-11-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://rawasikheg.com/blog/ecd0e78a-6b8d-419a-a615-de018bae2653</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/blog/acddef25-2fbc-42ab-a4c2-0b515417ded2</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rawasikheg.com/blog/445ebff2-6c95-42de-a62e-2ad0145aa809</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rawasikheg.com/blog/f3e99dec-596b-4585-88c5-be4beb2ab2b1</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rawasikheg.com/blog/df098d41-f39d-4736-b6ac-bc8f511ae652</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rawasikheg.com/blog/71f0ab55-33fd-4888-9313-fc6ead7ccf0f</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rawasikheg.com/blog/4a748302-bc7b-4621-b469-37f846252c6a</loc>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/blog/27212913-89b5-446b-8b1f-68ba2f65fc98</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/blog/daee86dc-ef27-4fbc-b280-d14c5b8749a8</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rawasikheg.com/blog/ecd0e78a-6b8d-419a-a615-de018bae2653</loc>
+    <lastmod>2026-12-16</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rawasikheg.com/blog/0f72a829-8c9b-48e2-a18e-982dff0315ab</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/blog/5cc44c84-d10f-4af0-aa83-c10d20ef4cd6</loc>
-    <lastmod>2026-11-26</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://rawasikheg.com/blog/18e3895d-10bb-456d-8c19-be9a0d4d35d2</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://rawasikheg.com/blog/9699deae-5a44-4e47-928a-f96f76979d5c</loc>
-    <lastmod>2026-11-26</lastmod>
+    <lastmod>2026-12-12</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://rawasikheg.com/blog/18e3895d-10bb-456d-8c19-be9a0d4d35d2</loc>
+    <lastmod>2026-12-16</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
