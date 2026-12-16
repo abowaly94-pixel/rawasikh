@@ -20,10 +20,10 @@ import { cn } from "@/lib/utils";
 import "./FisheyeCarousel.css";
 
 /* -------------------------------------------------------------------------- */
-/*  FisheyeCarousel — an infinite horizontal strip whose cards grow taller */
-/*  and lift gently toward the screen edges like the reference fisheye      */
-/*  band, while the centre stays flat and sharp. No blur, no tilt; the      */
-/*  strip drifts continuously, pauses on hover, drags with inertia and      */
+/*  FisheyeCarousel — an infinite horizontal strip whose cards drift like    */
+/*  the reference fisheye band: the centre stays sharp while outer cards    */
+/*  stretch taller, tilt in 3D, lift, blur and fade at the screen edges.    */
+/*  The strip drifts continuously, pauses on hover, drags with inertia and  */
 /*  responds to arrow keys / buttons.                                       */
 /* -------------------------------------------------------------------------- */
 
@@ -55,6 +55,11 @@ type Metrics = {
   stretch: number;
   /** Upward lift at the outer edges (fraction of card height). */
   lift: number;
+  maxRotY: number;
+  maxRotZ: number;
+  persp: number;
+  blurMax: number;
+  flare: number;
 };
 
 type Tween = { from: number; to: number; start: number; dur: number };
@@ -80,6 +85,8 @@ type Engine = {
 type CardState = {
   shown: boolean | null;
   hover: number;
+  blur: number;
+  opacity: number;
   z: number;
   transform: string;
 };
@@ -128,6 +135,11 @@ function FisheyeCarouselInner<T>(
     gap: 28,
     stretch: 0.13,
     lift: 0.024,
+    maxRotY: 19,
+    maxRotZ: 1.9,
+    persp: 1000,
+    blurMax: 1.9,
+    flare: 8,
   });
   const elsRef = useRef<HTMLElement[]>([]);
   const statesRef = useRef<CardState[]>([]);
@@ -192,19 +204,31 @@ function FisheyeCarouselInner<T>(
       let cw: number;
       let gap: number;
       let stretch: number;
+      let persp: number;
+      let blurMax: number;
+      let flare: number;
 
       if (mobile) {
         cw = Math.min(w * 0.76, 320);
         gap = 12;
         stretch = 0.07;
+        persp = 1200;
+        blurMax = 1.1;
+        flare = 3;
       } else if (tablet) {
         cw = clamp(w * 0.3, 280, 360);
         gap = Math.round(cw * 0.07);
         stretch = 0.12;
+        persp = 1100;
+        blurMax = 1.6;
+        flare = 5;
       } else {
         cw = clamp(w * 0.25, 320, 490);
         gap = Math.round(cw * 0.08);
         stretch = 0.13;
+        persp = 1000;
+        blurMax = 1.9;
+        flare = 8;
       }
 
       cw = Math.round(cw);
@@ -219,6 +243,11 @@ function FisheyeCarouselInner<T>(
       m.gap = gap;
       m.stretch = stretch;
       m.lift = lift;
+      m.persp = persp;
+      m.blurMax = blurMax;
+      m.flare = flare;
+      m.maxRotY = mobile ? 12 : tablet ? 16 : 19;
+      m.maxRotZ = mobile ? 1.1 : tablet ? 1.6 : 1.9;
 
       stage.style.height = `${stageH}px`;
       stage.style.setProperty("--fc-w", `${cw}px`);
@@ -240,6 +269,8 @@ function FisheyeCarouselInner<T>(
       statesRef.current = els.map(() => ({
         shown: null,
         hover: 0,
+        blur: 0,
+        opacity: 1,
         z: 0,
         transform: "",
       }));
@@ -391,23 +422,44 @@ function FisheyeCarouselInner<T>(
         const nx = x / halfW;
         const ax = Math.min(Math.abs(nx), 1.35);
         const edge = smoothstep(0.35, 0.8, ax);
+        // Wide fisheye falloff that drives the classic 3D motion: cards tilt,
+        // flare, soften and fade only as they reach the outer screen edges.
+        const motionEdge = Math.pow(smoothstep(0.14, 1.06, ax), 1.55);
         const targetHover = i === hovered ? 1 : 0;
         st.hover += (targetHover - st.hover) * Math.min(1, 0.16 * dt);
         if (Math.abs(st.hover - targetHover) < 0.001) st.hover = targetHover;
 
+        const rotY = -nx * m.maxRotY * motionEdge;
+        const rotZ = nx * m.maxRotZ * motionEdge;
         const stretchY = 1 + m.stretch * edge;
         const liftY = m.ch * m.lift * edge;
         const scale = 1 + st.hover * HOVER_SCALE;
+        const flareX = Math.sign(nx) * m.flare * motionEdge;
+        const px = x + flareX;
 
         const transform =
-          `translate3d(${x.toFixed(2)}px, ${(-liftY).toFixed(2)}px, 0) ` +
+          `translate3d(${px.toFixed(2)}px, ${(-liftY).toFixed(2)}px, 0) ` +
+          `perspective(${m.persp}px) rotateY(${rotY.toFixed(2)}deg) ` +
+          `rotateZ(${rotZ.toFixed(2)}deg) ` +
           `scale(${scale.toFixed(4)}, ${(stretchY * scale).toFixed(4)})`;
         if (transform !== st.transform) {
           el.style.transform = transform;
           st.transform = transform;
         }
 
-        const z = hovered === i ? 200 : 0;
+        const blur = smoothstep(0.7, 1.12, ax) * m.blurMax * (1 - st.hover);
+        if (Math.abs(blur - st.blur) > 0.05) {
+          el.style.filter = blur > 0.08 ? `blur(${blur.toFixed(2)}px)` : "";
+          st.blur = blur;
+        }
+
+        const opacity = 1 - smoothstep(0.82, 1.28, ax) * 0.35;
+        if (Math.abs(opacity - st.opacity) > 0.01) {
+          el.style.opacity = opacity.toFixed(3);
+          st.opacity = opacity;
+        }
+
+        const z = Math.round((1.6 - ax) * 50) + (hovered === i ? 200 : 0);
         if (z !== st.z) {
           el.style.zIndex = String(z);
           st.z = z;
