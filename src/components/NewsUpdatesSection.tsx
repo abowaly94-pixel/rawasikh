@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { ExternalLink, Newspaper, PlayCircle } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
-import SectionHeading from "@/components/site/SectionHeading";
 import FisheyeCarousel from "@/components/site/FisheyeCarousel";
 import VideoEmbed from "@/components/VideoEmbed";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -185,24 +184,15 @@ const NewsCardMedia = ({
 
   if (item.image_url) {
     return (
-      <>
-        <img
-          src={item.image_url}
-          alt=""
-          aria-hidden
-          draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
-        />
-        <img
-          src={item.image_url}
-          alt=""
-          aria-hidden
-          loading="lazy"
-          decoding="async"
-          draggable={false}
-          className="relative h-full w-full object-contain"
-        />
-      </>
+      <img
+        src={item.image_url}
+        alt=""
+        aria-hidden
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className="relative h-full w-full object-cover"
+      />
     );
   }
 
@@ -213,7 +203,7 @@ const NewsCardMedia = ({
         preload="metadata"
         muted
         playsInline
-        className="pointer-events-none h-full w-full object-contain"
+        className="pointer-events-none h-full w-full object-cover"
       />
     );
   }
@@ -285,14 +275,16 @@ const NewsUpdatesSection = () => {
   return (
     <section className="section-y overflow-hidden border-y border-border/70 bg-paper">
       <div className="shell">
-        <SectionHeading
-          title={t("newsSection.title")}
-          highlight={t("newsSection.titleHighlight")}
-          description={t("newsSection.description")}
-        />
+        <h2 className="sr-only">
+          {t("newsSection.title")}
+          {t("newsSection.titleHighlight")}
+        </h2>
+        <p className="text-start text-[13px] leading-7 text-muted-foreground sm:text-[15px]">
+          {t("newsSection.description")}
+        </p>
       </div>
 
-      <div className="mt-8">
+      <div className="mt-6 sm:mt-10">
         <FisheyeCarousel
           items={items}
           getKey={(item) => item.id}
@@ -313,37 +305,39 @@ const NewsUpdatesSection = () => {
               : Boolean(item.link_url);
 
             return (
-              <article className="fc-card-inner group flex h-full w-full flex-col overflow-hidden rounded-[20px] border border-border/80 bg-card shadow-[0_18px_46px_-28px_rgba(11,27,51,0.5)]">
-                <button
-                  type="button"
-                  onClick={() => openPreview(item)}
-                  disabled={!hasTarget}
-                  aria-label={`${isVideo ? t("newsSection.watch") : t("newsSection.readMore")}: ${item.title}`}
-                  style={{ height: "52%" }}
-                  className={`relative block w-full flex-none overflow-hidden text-start disabled:cursor-default ${
-                    hasTarget ? "cursor-pointer" : ""
-                  } ${isVideo ? "bg-zinc-950" : "bg-brand-soft/70"}`}
-                >
-                  <NewsCardMedia
-                    item={item}
-                    isVideo={isVideo}
-                    ytSteps={ytSteps}
-                    isDirectVideo={isDirectVideo}
-                  />
+              <article className="fc-card-inner group flex h-full w-full flex-col overflow-hidden rounded-[24px] border border-border/70 bg-card shadow-[0_22px_50px_-30px_rgba(11,27,51,0.45)]">
+                <div style={{ height: "55%" }} className="w-full flex-none px-2.5 pt-2.5">
+                  <button
+                    type="button"
+                    onClick={() => openPreview(item)}
+                    disabled={!hasTarget}
+                    aria-label={`${isVideo ? t("newsSection.watch") : t("newsSection.readMore")}: ${item.title}`}
+                    className={`relative block h-full w-full overflow-hidden rounded-[17px] text-start disabled:cursor-default ${
+                      hasTarget ? "cursor-pointer" : ""
+                    } ${isVideo ? "bg-zinc-950" : "bg-brand-soft/70"}`}
+                  >
+                    <NewsCardMedia
+                      item={item}
+                      isVideo={isVideo}
+                      ytSteps={ytSteps}
+                      isDirectVideo={isDirectVideo}
+                    />
 
-                  {isVideo && hasMedia && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/35">
-                      <PlayCircle
-                        className="h-12 w-12 text-white drop-shadow-lg transition-transform duration-300 group-hover:scale-110"
-                        aria-hidden
-                      />
-                    </span>
-                  )}
-                </button>
+                    {isVideo && hasMedia && (
+                      <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                        <PlayCircle
+                          className="h-12 w-12 text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] transition-transform duration-300 group-hover:scale-110 sm:h-14 sm:w-14"
+                          strokeWidth={1.5}
+                          aria-hidden
+                        />
+                      </span>
+                    )}
+                  </button>
+                </div>
 
-                <div className="flex min-h-0 flex-1 flex-col p-3.5 sm:p-4">
-                  <div className="mb-2 flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                <div className="flex min-h-0 flex-1 flex-col items-center px-2.5 pb-3 pt-2.5 text-center sm:px-3">
+                  <div className="mb-1.5 flex items-center justify-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-bold text-primary">
                       {isVideo ? (
                         <PlayCircle className="h-3 w-3" aria-hidden />
                       ) : (
@@ -358,12 +352,12 @@ const NewsUpdatesSection = () => {
                     </span>
                   </div>
 
-                  <h3 className="line-clamp-2 text-[15px] font-bold leading-[1.6] text-foreground transition-colors group-hover:text-primary">
+                  <h3 className="line-clamp-2 text-[14px] font-bold leading-[1.55] text-foreground transition-colors group-hover:text-primary sm:text-[15.5px]">
                     {item.title}
                   </h3>
 
-                  {item.description && (
-                    <p className="mt-1 line-clamp-2 text-[12.75px] leading-[1.7] text-muted-foreground">
+                  {!isVideo && item.description && (
+                    <p className="mt-1.5 line-clamp-2 text-[12px] leading-[1.65] text-muted-foreground">
                       {item.description}
                     </p>
                   )}
@@ -372,13 +366,13 @@ const NewsUpdatesSection = () => {
                     <button
                       type="button"
                       onClick={() => openPreview(item)}
-                      className="mt-auto inline-flex items-center gap-1 self-start pt-2.5 text-[12.5px] font-semibold text-primary hover:underline"
+                      className="mt-auto inline-flex items-center gap-1 self-start pt-2 text-[12.5px] font-semibold text-primary hover:underline"
                     >
                       {isVideo ? t("newsSection.watch") : t("newsSection.readMore")}
                       {isVideo ? (
-                        <PlayCircle className="h-3 w-3" aria-hidden />
+                        <PlayCircle className="h-3.5 w-3.5" aria-hidden />
                       ) : (
-                        <ExternalLink className="h-3 w-3" aria-hidden />
+                        <ExternalLink className="h-3.5 w-3.5" aria-hidden />
                       )}
                     </button>
                   )}

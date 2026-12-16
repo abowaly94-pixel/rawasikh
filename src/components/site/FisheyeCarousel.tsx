@@ -20,11 +20,11 @@ import { cn } from "@/lib/utils";
 import "./FisheyeCarousel.css";
 
 /* -------------------------------------------------------------------------- */
-/*  FisheyeCarousel — an infinite horizontal strip whose cards curve away     */
-/*  toward the screen edges like the reference "inverse fisheye" carousel:    */
-/*  the centre card stays flat and sharp, outer cards tilt in 3D, stretch      */
-/*  vertically, blur and fade; the strip drifts continuously, pauses on hover, */
-/*  drags with inertia and responds to arrow keys / buttons.                   */
+/*  FisheyeCarousel — an infinite horizontal strip whose cards grow taller */
+/*  and lift gently toward the screen edges like the reference fisheye      */
+/*  band, while the centre stays flat and sharp. No blur, no tilt; the      */
+/*  strip drifts continuously, pauses on hover, drags with inertia and      */
+/*  responds to arrow keys / buttons.                                       */
 /* -------------------------------------------------------------------------- */
 
 export type FisheyeCarouselHandle = {
@@ -51,12 +51,10 @@ type Metrics = {
   cw: number;
   ch: number;
   gap: number;
+  /** Extra vertical size at the outer edges (fraction of card height). */
   stretch: number;
-  maxRotY: number;
-  maxRotZ: number;
-  persp: number;
-  blurMax: number;
-  flare: number;
+  /** Upward lift at the outer edges (fraction of card height). */
+  lift: number;
 };
 
 type Tween = { from: number; to: number; start: number; dur: number };
@@ -82,8 +80,6 @@ type Engine = {
 type CardState = {
   shown: boolean | null;
   hover: number;
-  blur: number;
-  opacity: number;
   z: number;
   transform: string;
 };
@@ -127,15 +123,11 @@ function FisheyeCarouselInner<T>(
 
   const metricsRef = useRef<Metrics>({
     w: 0,
-    cw: 340,
-    ch: 460,
-    gap: 18,
-    stretch: 0.26,
-    maxRotY: 22,
-    maxRotZ: 2.4,
-    persp: 1000,
-    blurMax: 2.6,
-    flare: 8,
+    cw: 360,
+    ch: 504,
+    gap: 28,
+    stretch: 0.13,
+    lift: 0.024,
   });
   const elsRef = useRef<HTMLElement[]>([]);
   const statesRef = useRef<CardState[]>([]);
@@ -198,42 +190,27 @@ function FisheyeCarouselInner<T>(
       const mobile = w < 640;
       const tablet = w < 1024;
       let cw: number;
-      let ratio: number;
       let gap: number;
       let stretch: number;
-      let persp: number;
-      let blurMax: number;
-      let flare: number;
 
       if (mobile) {
-        cw = Math.min(w * 0.78, 318);
-        ratio = 1.4;
+        cw = Math.min(w * 0.76, 320);
         gap = 12;
-        stretch = 0.08;
-        persp = 1200;
-        blurMax = 1.1;
-        flare = 3;
+        stretch = 0.07;
       } else if (tablet) {
-        cw = clamp(w * 0.34, 288, 338);
-        ratio = 1.4;
-        gap = 16;
-        stretch = 0.16;
-        persp = 1100;
-        blurMax = 1.6;
-        flare = 5;
+        cw = clamp(w * 0.3, 280, 360);
+        gap = Math.round(cw * 0.07);
+        stretch = 0.12;
       } else {
-        cw = clamp(w * 0.235, 324, 392);
-        ratio = 1.36;
-        gap = Math.round(cw * 0.055);
-        stretch = 0.24;
-        persp = 1000;
-        blurMax = 1.9;
-        flare = 8;
+        cw = clamp(w * 0.25, 320, 490);
+        gap = Math.round(cw * 0.08);
+        stretch = 0.13;
       }
 
       cw = Math.round(cw);
-      const ch = Math.round(cw * ratio);
-      const stageH = Math.ceil(ch * (1 + stretch + 0.04)) + 28;
+      const ch = Math.round(cw * 1.4);
+      const lift = 0.024;
+      const stageH = Math.ceil(ch * (1 + stretch + lift * 2)) + 44;
 
       const m = metricsRef.current;
       m.w = w;
@@ -241,11 +218,7 @@ function FisheyeCarouselInner<T>(
       m.ch = ch;
       m.gap = gap;
       m.stretch = stretch;
-      m.persp = persp;
-      m.blurMax = blurMax;
-      m.flare = flare;
-      m.maxRotY = mobile ? 12 : tablet ? 16 : 19;
-      m.maxRotZ = mobile ? 1.1 : tablet ? 1.6 : 1.9;
+      m.lift = lift;
 
       stage.style.height = `${stageH}px`;
       stage.style.setProperty("--fc-w", `${cw}px`);
@@ -267,8 +240,6 @@ function FisheyeCarouselInner<T>(
       statesRef.current = els.map(() => ({
         shown: null,
         hover: 0,
-        blur: 0,
-        opacity: 1,
         z: 0,
         transform: "",
       }));
@@ -372,10 +343,17 @@ function FisheyeCarouselInner<T>(
         for (let i = 0; i < count; i += 1) {
           const nx = xs[i] / halfW;
           const ax = Math.min(Math.abs(nx), 1.35);
-          const edge = Math.pow(smoothstep(0.14, 1.06, ax), 1.55);
+          // Outer cards grow taller and lift slightly, forming the gentle arc;
+          // the middle of the strip stays flat and sharp.
+          const edge = smoothstep(0.35, 0.8, ax);
           const halfCardH = m.ch * 0.5 * (1 + m.stretch * edge);
+          const liftY = m.ch * m.lift * edge;
           const dx = Math.abs(eng.pointer.x - xs[i]);
-          if (dx <= m.cw * 0.5 && Math.abs(eng.pointer.y) <= halfCardH + 4 && dx < best) {
+          if (
+            dx <= m.cw * 0.5 &&
+            Math.abs(eng.pointer.y + liftY) <= halfCardH + 4 &&
+            dx < best
+          ) {
             best = dx;
             hovered = i;
           }
@@ -398,7 +376,7 @@ function FisheyeCarouselInner<T>(
         if (!el || !st) continue;
         const x = xs[i];
 
-        if (Math.abs(x) > halfW + m.cw * 1.05) {
+        if (Math.abs(x) > halfW + m.cw * 1.12) {
           if (st.shown !== false) {
             el.style.visibility = "hidden";
             st.shown = false;
@@ -412,40 +390,24 @@ function FisheyeCarouselInner<T>(
 
         const nx = x / halfW;
         const ax = Math.min(Math.abs(nx), 1.35);
-        const edge = Math.pow(smoothstep(0.14, 1.06, ax), 1.55);
+        const edge = smoothstep(0.35, 0.8, ax);
         const targetHover = i === hovered ? 1 : 0;
         st.hover += (targetHover - st.hover) * Math.min(1, 0.16 * dt);
         if (Math.abs(st.hover - targetHover) < 0.001) st.hover = targetHover;
 
-        const rotY = -nx * m.maxRotY * edge;
-        const rotZ = nx * m.maxRotZ * edge;
         const stretchY = 1 + m.stretch * edge;
+        const liftY = m.ch * m.lift * edge;
         const scale = 1 + st.hover * HOVER_SCALE;
-        const flareX = Math.sign(nx) * m.flare * edge;
-        const px = x + flareX;
 
         const transform =
-          `translate3d(${px.toFixed(2)}px, 0, 0) perspective(${m.persp}px) ` +
-          `rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) ` +
-          `scaleY(${stretchY.toFixed(4)}) scale(${scale.toFixed(4)})`;
+          `translate3d(${x.toFixed(2)}px, ${(-liftY).toFixed(2)}px, 0) ` +
+          `scale(${scale.toFixed(4)}, ${(stretchY * scale).toFixed(4)})`;
         if (transform !== st.transform) {
           el.style.transform = transform;
           st.transform = transform;
         }
 
-        const blur = smoothstep(0.7, 1.12, ax) * m.blurMax * (1 - st.hover);
-        if (Math.abs(blur - st.blur) > 0.05) {
-          el.style.filter = blur > 0.08 ? `blur(${blur.toFixed(2)}px)` : "";
-          st.blur = blur;
-        }
-
-        const opacity = 1 - smoothstep(0.82, 1.28, ax) * 0.35;
-        if (Math.abs(opacity - st.opacity) > 0.01) {
-          el.style.opacity = opacity.toFixed(3);
-          st.opacity = opacity;
-        }
-
-        const z = Math.round((1.6 - ax) * 50) + (hovered === i ? 200 : 0);
+        const z = hovered === i ? 200 : 0;
         if (z !== st.z) {
           el.style.zIndex = String(z);
           st.z = z;
@@ -702,10 +664,6 @@ function FisheyeCarouselInner<T>(
           ))}
         </div>
       </div>
-
-      {/* Soft edge fade in the section's paper colour */}
-      <span aria-hidden className="fc-fade fc-fade--left" />
-      <span aria-hidden className="fc-fade fc-fade--right" />
 
       <button
         type="button"

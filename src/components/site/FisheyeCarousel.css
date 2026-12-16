@@ -38,7 +38,7 @@
   transform-origin: 50% 50%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  will-change: transform, opacity, filter;
+  will-change: transform;
   -webkit-user-drag: none;
 }
 
@@ -48,47 +48,21 @@
 }
 
 /* Hovered card lifts forward; the JS adds .is-hovered to the wrapper. */
+.fc-card.is-hovered {
+  z-index: 200;
+}
+
 .fc-card.is-hovered .fc-card-inner {
-  border-color: hsl(var(--gold) / 0.55);
+  border-color: hsl(var(--gold) / 0.5);
   box-shadow:
-    0 34px 70px -30px rgba(11, 27, 51, 0.55),
-    0 0 0 1px hsl(var(--gold) / 0.18);
+    0 34px 70px -30px rgba(11, 27, 51, 0.5),
+    0 0 0 1px hsl(var(--gold) / 0.16);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .fc-card {
     will-change: auto;
   }
-}
-
-/* Paper-coloured fade that softens the viewport cut at both edges */
-.fc-fade {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: clamp(18px, 5vw, 90px);
-  z-index: 300;
-  pointer-events: none;
-}
-
-.fc-fade--left {
-  left: 0;
-  background: linear-gradient(
-    to right,
-    hsl(var(--paper)) 0%,
-    hsl(var(--paper) / 0.72) 34%,
-    hsl(var(--paper) / 0) 100%
-  );
-}
-
-.fc-fade--right {
-  right: 0;
-  background: linear-gradient(
-    to left,
-    hsl(var(--paper)) 0%,
-    hsl(var(--paper) / 0.72) 34%,
-    hsl(var(--paper) / 0) 100%
-  );
 }
 
 .fc-arrow {
@@ -102,10 +76,9 @@
   justify-content: center;
   border-radius: 9999px;
   border: 1px solid hsl(var(--border));
-  background: hsl(var(--card) / 0.9);
+  background: hsl(var(--card) / 0.94);
   color: hsl(var(--foreground));
-  box-shadow: 0 12px 30px -14px rgba(11, 27, 51, 0.45);
-  backdrop-filter: blur(10px);
+  box-shadow: 0 12px 30px -16px rgba(11, 27, 51, 0.4);
   transform: translateY(-50%);
   transition:
     background-color 0.2s ease,
