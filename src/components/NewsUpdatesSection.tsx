@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { ExternalLink, Newspaper, PlayCircle } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
+import SectionHeading from "@/components/site/SectionHeading";
 import FisheyeCarousel from "@/components/site/FisheyeCarousel";
 import VideoEmbed from "@/components/VideoEmbed";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -275,16 +276,14 @@ const NewsUpdatesSection = () => {
   return (
     <section className="section-y overflow-hidden border-y border-border/70 bg-paper">
       <div className="shell">
-        <h2 className="sr-only">
-          {t("newsSection.title")}
-          {t("newsSection.titleHighlight")}
-        </h2>
-        <p className="text-start text-[13px] leading-7 text-muted-foreground sm:text-[15px]">
-          {t("newsSection.description")}
-        </p>
+        <SectionHeading
+          title={t("newsSection.title")}
+          highlight={t("newsSection.titleHighlight")}
+          description={t("newsSection.description")}
+        />
       </div>
 
-      <div className="mt-6 sm:mt-10">
+      <div className="mt-8">
         <FisheyeCarousel
           items={items}
           getKey={(item) => item.id}
