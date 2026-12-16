@@ -995,24 +995,8 @@ const Index = () => {
           </div>
         </section>
 
-        {/* ================= NEWS + PORTFOLIO ================= */}
+        {/* ================= NEWS + ARTICLES ================= */}
         <NewsUpdatesSection />
-        <PortfolioSection />
-
-        {/* ================= TESTIMONIALS ================= */}
-        <section className="section-y border-y border-border/70 bg-secondary/30">
-          <div className="shell">
-            <SectionHeading
-              title={t("testimonials.title")}
-              highlight={t("testimonials.titleHighlight")}
-              description={t("testimonials.description")}
-              align="center"
-            />
-            <div className="mt-8">
-              <TestimonialsSlider />
-            </div>
-          </div>
-        </section>
 
         {/* ================= BLOG ================= */}
         <section className="section-y bg-background">
@@ -1167,6 +1151,24 @@ const Index = () => {
             </div>
           </div>
         </section>
+
+        {/* ================= TESTIMONIALS ================= */}
+        <section className="section-y border-y border-border/70 bg-secondary/30">
+          <div className="shell">
+            <SectionHeading
+              title={t("testimonials.title")}
+              highlight={t("testimonials.titleHighlight")}
+              description={t("testimonials.description")}
+              align="center"
+            />
+            <div className="mt-8">
+              <TestimonialsSlider />
+            </div>
+          </div>
+        </section>
+
+        {/* ================= PORTFOLIO ================= */}
+        <PortfolioSection />
 
         {/* ================= CTA ================= */}
         <CtaBand />
