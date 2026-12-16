@@ -410,7 +410,7 @@ const GDriveDesktopIframe = ({
             width={DESKTOP_WIDTH}
             height={(DESKTOP_WIDTH * 9) / 16}
             className="border-0 block"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; web-share"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"
             allowFullScreen
           />
         </div>
@@ -480,7 +480,7 @@ const VideoEmbed = ({
             src={iframeSrc}
             title={title || "video"}
             className="w-full h-full border-0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; web-share"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope"
             allowFullScreen
           />
         </div>

@@ -1,0 +1,137 @@
+/* FisheyeCarousel — infinite curved strip (reference: inverse-fisheye work band) */
+
+.fc-root {
+  position: relative;
+  width: 100%;
+  /* Keep the carousel's internal z-indexes (cards, edge fades, arrows) in
+     their own stacking context so they never paint over the fixed site
+     header, floating widgets or dialogs. */
+  isolation: isolate;
+}
+
+.fc-stage {
+  --fc-w: 340px;
+  --fc-h: 462px;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fc-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.fc-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.fc-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  visibility: hidden;
+  transform-origin: 50% 50%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+  -webkit-user-drag: none;
+}
+
+.fc-card img {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* Hovered card lifts forward; the JS adds .is-hovered to the wrapper. */
+.fc-card.is-hovered .fc-card-inner {
+  border-color: hsl(var(--gold) / 0.55);
+  box-shadow:
+    0 34px 70px -30px rgba(11, 27, 51, 0.55),
+    0 0 0 1px hsl(var(--gold) / 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fc-card {
+    will-change: auto;
+  }
+}
+
+/* Paper-coloured fade that softens the viewport cut at both edges */
+.fc-fade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(18px, 5vw, 90px);
+  z-index: 300;
+  pointer-events: none;
+}
+
+.fc-fade--left {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    hsl(var(--paper)) 0%,
+    hsl(var(--paper) / 0.72) 34%,
+    hsl(var(--paper) / 0) 100%
+  );
+}
+
+.fc-fade--right {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    hsl(var(--paper)) 0%,
+    hsl(var(--paper) / 0.72) 34%,
+    hsl(var(--paper) / 0) 100%
+  );
+}
+
+.fc-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 400;
+  display: none;
+  height: 2.9rem;
+  width: 2.9rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.9);
+  color: hsl(var(--foreground));
+  box-shadow: 0 12px 30px -14px rgba(11, 27, 51, 0.45);
+  backdrop-filter: blur(10px);
+  transform: translateY(-50%);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.fc-arrow:hover {
+  background: hsl(var(--card));
+  border-color: hsl(var(--gold) / 0.6);
+  color: hsl(var(--gold-strong));
+  transform: translateY(-50%) scale(1.06);
+}
+
+.fc-arrow:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+.fc-arrow:focus-visible {
+  outline: 2px solid hsl(var(--gold));
+  outline-offset: 2px;
+}
+
+@media (min-width: 768px) {
+  .fc-arrow {
+    display: inline-flex;
+  }
+}

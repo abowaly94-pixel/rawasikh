@@ -44,7 +44,7 @@ const DialogContent = React.forwardRef<
       {children}
       <DialogPrimitive.Close
         aria-label="إغلاق"
-        className="absolute right-3 top-3 z-[60] flex h-9 w-9 items-center justify-center rounded-full bg-white text-zinc-900 shadow-lg shadow-black/20 ring-1 ring-black/10 transition-all duration-200 hover:scale-105 hover:bg-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none"
+        className="absolute end-3 top-3 z-[60] flex h-9 w-9 items-center justify-center rounded-full bg-white text-zinc-900 shadow-lg shadow-black/20 ring-1 ring-black/10 transition-all duration-200 hover:scale-105 hover:bg-zinc-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none"
       >
         <X className="h-[18px] w-[18px] stroke-[2.5]" />
         <span className="sr-only">Close</span>
@@ -55,7 +55,7 @@ const DialogContent = React.forwardRef<
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col space-y-1.5 text-center sm:text-left", className)} {...props} />
+  <div className={cn("flex flex-col space-y-1.5 text-center sm:text-start", className)} {...props} />
 );
 DialogHeader.displayName = "DialogHeader";
 

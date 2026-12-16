@@ -1,26 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { ExternalLink, Newspaper, PlayCircle, Video } from "lucide-react";
+import { ExternalLink, Newspaper, PlayCircle } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import SectionHeading from "@/components/site/SectionHeading";
+import FisheyeCarousel from "@/components/site/FisheyeCarousel";
 import VideoEmbed from "@/components/VideoEmbed";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import {
-  Carousel,
-  CarouselApi,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
-import Autoplay from "embla-carousel-autoplay";
 import { getVideoEmbed } from "@/lib/videoEmbed";
 
 const dateLocaleFor = (lang: string) => {
@@ -34,9 +28,197 @@ const getYouTubeId = (url: string): string | null => {
   );
   return match ? match[1] : null;
 };
-const getYouTubeThumb = (url: string, quality = "maxresdefault"): string | null => {
+
+type YouTubeThumbStep = {
+  src: string;
+  /** Run pillarbox detection on load and crop the baked-in side bars. */
+  detectPillarbox: boolean;
+};
+
+/**
+ * Ordered thumbnail sources for a YouTube video.
+ * Shorts get YouTube's portrait "original aspect ratio" thumbnail first —
+ * their 16:9 `maxresdefault` is the vertical frame pillarboxed with black
+ * bars. Everything else falls back to `maxresdefault` → `hqdefault`.
+ */
+const getYouTubeThumbSteps = (url: string): YouTubeThumbStep[] => {
   const id = getYouTubeId(url);
-  return id ? `https://img.youtube.com/vi/${id}/${quality}.jpg` : null;
+  if (!id) return [];
+  const yt = (name: string) => `https://i.ytimg.com/vi/${id}/${name}.jpg`;
+  if (/\/shorts\//.test(url)) {
+    return [
+      { src: yt("oar2"), detectPillarbox: false },
+      { src: yt("maxresdefault"), detectPillarbox: true },
+      { src: yt("hqdefault"), detectPillarbox: true },
+    ];
+  }
+  return [
+    { src: yt("maxresdefault"), detectPillarbox: true },
+    { src: yt("hqdefault"), detectPillarbox: true },
+  ];
+};
+
+const PILLARBOX_SAMPLE_W = 96;
+const PILLARBOX_SAMPLE_H = 54;
+
+type MediaCrop = { left: number; width: number };
+
+/**
+ * Detect black pillarbox bars baked into a 16:9 YouTube thumbnail (vertical
+ * videos uploaded as regular videos). Returns the crop needed to make the
+ * actual content fill the card width, or null when the image is full-bleed.
+ * YouTube's image CDN sends `Access-Control-Allow-Origin: *`, so the sampled
+ * canvas is readable.
+ */
+const detectPillarboxCrop = (img: HTMLImageElement): MediaCrop | null => {
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = PILLARBOX_SAMPLE_W;
+    canvas.height = PILLARBOX_SAMPLE_H;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, PILLARBOX_SAMPLE_W, PILLARBOX_SAMPLE_H);
+    const { data } = ctx.getImageData(0, 0, PILLARBOX_SAMPLE_W, PILLARBOX_SAMPLE_H);
+
+    const colIsContent = (x: number) => {
+      for (let y = 0; y < PILLARBOX_SAMPLE_H; y += 1) {
+        const i = (y * PILLARBOX_SAMPLE_W + x) * 4;
+        if (data[i] + data[i + 1] + data[i + 2] > 42) return true;
+      }
+      return false;
+    };
+
+    let start = 0;
+    while (start < PILLARBOX_SAMPLE_W && !colIsContent(start)) start += 1;
+    let end = PILLARBOX_SAMPLE_W - 1;
+    while (end >= start && !colIsContent(end)) end -= 1;
+    if (start >= end) return null;
+
+    const contentW = end - start + 1;
+    const contentFrac = contentW / PILLARBOX_SAMPLE_W;
+    const leftBarFrac = start / PILLARBOX_SAMPLE_W;
+    const rightBarFrac = (PILLARBOX_SAMPLE_W - 1 - end) / PILLARBOX_SAMPLE_W;
+
+    const pillarboxed = contentFrac <= 0.82 && leftBarFrac >= 0.03 && rightBarFrac >= 0.03;
+    const centered = Math.abs(leftBarFrac - rightBarFrac) <= 0.08;
+    if (!pillarboxed || !centered) return null;
+
+    return {
+      left: -(start / contentW) * 100,
+      width: (PILLARBOX_SAMPLE_W / contentW) * 100,
+    };
+  } catch {
+    // Canvas unavailable or tainted — keep the plain thumbnail.
+    return null;
+  }
+};
+
+const MediaPlaceholder = ({ isVideo }: { isVideo: boolean }) => (
+  <div className="flex h-full w-full items-center justify-center text-primary/35">
+    {isVideo ? (
+      <PlayCircle className="h-10 w-10" aria-hidden />
+    ) : (
+      <Newspaper className="h-10 w-10" aria-hidden />
+    )}
+  </div>
+);
+
+const NewsCardMedia = ({
+  item,
+  isVideo,
+  ytSteps,
+  isDirectVideo,
+}: {
+  item: NewsItem;
+  isVideo: boolean;
+  ytSteps: YouTubeThumbStep[];
+  isDirectVideo: boolean;
+}) => {
+  const [stepIndex, setStepIndex] = useState(0);
+  const [crop, setCrop] = useState<MediaCrop | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  const advance = () => {
+    setCrop(null);
+    if (stepIndex + 1 < ytSteps.length) setStepIndex(stepIndex + 1);
+    else setFailed(true);
+  };
+
+  const ytStep = !failed ? ytSteps[stepIndex] : undefined;
+  if (ytStep) {
+    return (
+      <img
+        key={ytStep.src}
+        src={ytStep.src}
+        alt=""
+        aria-hidden
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        crossOrigin={ytStep.detectPillarbox ? "anonymous" : undefined}
+        onError={advance}
+        onLoad={(event) => {
+          const image = event.currentTarget;
+          // YouTube serves a 120x90 placeholder when the variant is missing.
+          if (image.naturalWidth <= 120) {
+            advance();
+            return;
+          }
+          if (ytStep.detectPillarbox) setCrop(detectPillarboxCrop(image));
+        }}
+        className={
+          crop ? "absolute top-0 max-w-none object-cover" : "relative h-full w-full object-cover"
+        }
+        style={
+          crop
+            ? {
+                left: `${crop.left.toFixed(2)}%`,
+                width: `${crop.width.toFixed(2)}%`,
+                height: "100%",
+                objectPosition: "50% 38%",
+              }
+            : undefined
+        }
+      />
+    );
+  }
+
+  if (item.image_url) {
+    return (
+      <>
+        <img
+          src={item.image_url}
+          alt=""
+          aria-hidden
+          draggable={false}
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-2xl"
+        />
+        <img
+          src={item.image_url}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="relative h-full w-full object-contain"
+        />
+      </>
+    );
+  }
+
+  if (isDirectVideo) {
+    return (
+      <video
+        src={`${item.video_url}#t=0.5`}
+        preload="metadata"
+        muted
+        playsInline
+        className="pointer-events-none h-full w-full object-contain"
+      />
+    );
+  }
+
+  return <MediaPlaceholder isVideo={isVideo} />;
 };
 
 type NewsItem = {
@@ -54,56 +236,9 @@ type NewsItem = {
 const NewsUpdatesSection = () => {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.dir() === "rtl";
+  const reducedMotion = usePrefersReducedMotion();
   const [selected, setSelected] = useState<NewsItem | null>(null);
-  const [emblaApi, setEmblaApi] = useState<CarouselApi | null>(null);
-  // Natural aspect ratios measured from the loaded media so posters span the
-  // full card width instead of being letterboxed.
-  const [mediaRatios, setMediaRatios] = useState<Record<string, number>>({});
-  const rememberRatio = (id: string, width: number, height: number) => {
-    if (!width || !height) return;
-    const ratio = width / height;
-    if (!Number.isFinite(ratio) || ratio <= 0) return;
-    setMediaRatios((prev) =>
-      Math.abs((prev[id] ?? 0) - ratio) < 0.001 ? prev : { ...prev, [id]: ratio },
-    );
-  };
-  // Keep one stable autoplay instance so we can pause/resume it.
-  // The plugin's own mouseleave / focusout handlers are disabled because
-  // they call startAutoplay() directly and override our manual stop() while
-  // the video popup is open.
-  const autoplay = useRef(
-    Autoplay({
-      delay: 4500,
-      stopOnInteraction: false,
-      stopOnMouseEnter: false,
-      stopOnFocusIn: false,
-    }),
-  );
-
-  // Pause the carousel auto-scroll while the video popup is open,
-  // resume normal auto-scroll when it closes. Also re-apply the pause after
-  // any carousel re-init so the plugin can never restart behind the popup.
-  useEffect(() => {
-    if (!emblaApi) return;
-    const getPlugin = () =>
-      (emblaApi as unknown as {
-        plugins?: () => { autoplay?: { stop?: () => void; play?: () => void } };
-      }).plugins?.()?.autoplay;
-    const syncAutoplay = () => {
-      const plugin = getPlugin();
-      if (!plugin) return;
-      if (selected) {
-        plugin.stop?.();
-      } else {
-        plugin.play?.();
-      }
-    };
-    syncAutoplay();
-    emblaApi.on("reInit", syncAutoplay);
-    return () => {
-      emblaApi.off("reInit", syncAutoplay);
-    };
-  }, [selected, emblaApi]);
+  const dialogRef = useRef<HTMLDivElement>(null);
 
   const { data: items, isLoading } = useQuery({
     queryKey: ["news-updates-public"],
@@ -116,7 +251,13 @@ const NewsUpdatesSection = () => {
         .order("published_at", { ascending: false })
         .limit(100);
       if (error) throw error;
-      return data as NewsItem[];
+      return (data as NewsItem[]).filter((item) => {
+        if (item.content_type !== "video") return true;
+        // Google Drive course links can't play inside the video dialog, so
+        // keep those cards (and any other unplayable video) out of the list.
+        const provider = getVideoEmbed(item.video_url || item.link_url)?.provider;
+        return Boolean(provider) && provider !== "gdrive";
+      });
     },
   });
 
@@ -131,9 +272,9 @@ const NewsUpdatesSection = () => {
     }
   };
 
-  const selectedProvider = selected
-    ? getVideoEmbed(selected.video_url || selected.link_url)?.provider
-    : null;
+  const selectedPreview = selected ? getVideoEmbed(selected.video_url || selected.link_url) : null;
+  const selectedProvider = selectedPreview?.provider ?? null;
+  const selectedIsShort = !!selectedPreview?.isShort;
   const openLabelKey =
     selectedProvider === "youtube"
       ? "newsSection.openYouTube"
@@ -142,200 +283,136 @@ const NewsUpdatesSection = () => {
         : "newsSection.openExternal";
 
   return (
-    <section className="section-y border-y border-border/70 bg-paper">
+    <section className="section-y overflow-hidden border-y border-border/70 bg-paper">
       <div className="shell">
         <SectionHeading
           title={t("newsSection.title")}
           highlight={t("newsSection.titleHighlight")}
           description={t("newsSection.description")}
         />
+      </div>
 
-        <div className="mt-8">
-          <Carousel
-            setApi={setEmblaApi}
-            opts={{
-              align: "start",
-              direction: isRtl ? "rtl" : "ltr",
-              loop: items.length > 3,
-            }}
-            plugins={[autoplay.current]}
-            className="w-full"
-          >
-            <CarouselContent className="items-start -ms-2">
-              {items.map((item) => {
-                const isVideo = item.content_type === "video";
-                const ytThumb =
-                  isVideo && item.video_url ? getYouTubeThumb(item.video_url) : null;
-                const thumbSrc = ytThumb || item.image_url;
-                const isDirectVideo = isVideo && item.video_url && !ytThumb;
-                // Fit the media frame to the poster itself: news posters use
-                // their measured ratio (square for the current uploads) while
-                // YouTube previews keep the standard 16:9 frame.
-                const mediaRatio = mediaRatios[item.id];
-                const mediaStyle = mediaRatio
-                  ? { aspectRatio: String(mediaRatio) }
-                  : undefined;
+      <div className="mt-8">
+        <FisheyeCarousel
+          items={items}
+          getKey={(item) => item.id}
+          isRtl={isRtl}
+          reducedMotion={reducedMotion}
+          paused={!!selected}
+          ariaLabel={t("newsSection.badge")}
+          prevLabel={t("quizPage.previous")}
+          nextLabel={t("quizPage.next")}
+          renderItem={(item) => {
+            const isVideo = item.content_type === "video";
+            const ytSteps = isVideo && item.video_url ? getYouTubeThumbSteps(item.video_url) : [];
+            const isDirectVideo =
+              isVideo && Boolean(item.video_url) && !item.image_url && ytSteps.length === 0;
+            const hasMedia = ytSteps.length > 0 || Boolean(item.image_url) || isDirectVideo;
+            const hasTarget = isVideo
+              ? Boolean(item.video_url || item.link_url)
+              : Boolean(item.link_url);
 
-                // YouTube returns a tiny 120x90 placeholder for videos without
-                // a maxres thumbnail (with a 404 that still "loads"), so swap
-                // those to the always-available hqdefault version.
-                const applyThumbFallback = (image: HTMLImageElement) => {
-                  if (!isVideo || !item.video_url) return;
-                  if (image.dataset.thumbFallback === "1") return;
-                  image.dataset.thumbFallback = "1";
-                  const fallback = getYouTubeThumb(item.video_url, "hqdefault");
-                  if (fallback) image.src = fallback;
-                };
+            return (
+              <article className="fc-card-inner group flex h-full w-full flex-col overflow-hidden rounded-[20px] border border-border/80 bg-card shadow-[0_18px_46px_-28px_rgba(11,27,51,0.5)]">
+                <button
+                  type="button"
+                  onClick={() => openPreview(item)}
+                  disabled={!hasTarget}
+                  aria-label={`${isVideo ? t("newsSection.watch") : t("newsSection.readMore")}: ${item.title}`}
+                  style={{ height: "52%" }}
+                  className={`relative block w-full flex-none overflow-hidden text-start disabled:cursor-default ${
+                    hasTarget ? "cursor-pointer" : ""
+                  } ${isVideo ? "bg-zinc-950" : "bg-brand-soft/70"}`}
+                >
+                  <NewsCardMedia
+                    item={item}
+                    isVideo={isVideo}
+                    ytSteps={ytSteps}
+                    isDirectVideo={isDirectVideo}
+                  />
 
-                return (
-                  <CarouselItem
-                    key={item.id}
-                    className="basis-full ps-2 sm:basis-1/2 lg:basis-1/3 xl:basis-1/4"
-                  >
-                    <article className="surface-card group flex h-full w-full flex-col overflow-hidden">
-                      <button
-                        type="button"
-                        onClick={() => openPreview(item)}
-                        aria-label={`${isVideo ? t("newsSection.watch") : t("newsSection.readMore")}: ${item.title}`}
-                        style={mediaStyle}
-                        className={`relative block w-full cursor-pointer overflow-hidden text-start ${
-                          mediaStyle
-                            ? ""
-                            : isVideo
-                              ? "aspect-video"
-                              : "aspect-square"
-                        } ${isVideo ? "bg-zinc-950" : "bg-brand-soft"}`}
-                      >
-                        {thumbSrc ? (
-                          <img
-                            src={thumbSrc}
-                            alt={item.title}
-                            loading="lazy"
-                            decoding="async"
-                            onError={
-                              isVideo && item.video_url
-                                ? (event) => applyThumbFallback(event.currentTarget)
-                                : undefined
-                            }
-                            onLoad={
-                              isVideo && item.video_url
-                                ? (event) => {
-                                    if (event.currentTarget.naturalWidth <= 120) {
-                                      applyThumbFallback(event.currentTarget);
-                                    }
-                                  }
-                                : (event) =>
-                                    rememberRatio(
-                                      item.id,
-                                      event.currentTarget.naturalWidth,
-                                      event.currentTarget.naturalHeight,
-                                    )
-                            }
-                            className={`relative h-full w-full ${ytThumb ? "object-cover" : "object-contain"}`}
-                          />
-                        ) : isDirectVideo ? (
-                          <video
-                            src={`${item.video_url}#t=0.5`}
-                            preload="metadata"
-                            muted
-                            playsInline
-                            onLoadedMetadata={(event) =>
-                              rememberRatio(
-                                item.id,
-                                event.currentTarget.videoWidth,
-                                event.currentTarget.videoHeight,
-                              )
-                            }
-                            className="pointer-events-none h-full w-full object-contain"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full items-center justify-center text-primary/35">
-                            {isVideo ? (
-                              <PlayCircle className="h-10 w-10" aria-hidden />
-                            ) : (
-                              <Newspaper className="h-10 w-10" aria-hidden />
-                            )}
-                          </div>
-                        )}
+                  {isVideo && hasMedia && (
+                    <span className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/35">
+                      <PlayCircle
+                        className="h-12 w-12 text-white drop-shadow-lg transition-transform duration-300 group-hover:scale-110"
+                        aria-hidden
+                      />
+                    </span>
+                  )}
+                </button>
 
-                        {isVideo && (thumbSrc || isDirectVideo) && (
-                          <span className="absolute inset-0 flex items-center justify-center bg-black/25 transition-colors group-hover:bg-black/35">
-                            <PlayCircle className="h-14 w-14 text-white drop-shadow-lg" aria-hidden />
-                          </span>
-                        )}
-                      </button>
+                <div className="flex min-h-0 flex-1 flex-col p-3.5 sm:p-4">
+                  <div className="mb-2 flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-primary">
+                      {isVideo ? (
+                        <PlayCircle className="h-3 w-3" aria-hidden />
+                      ) : (
+                        <Newspaper className="h-3 w-3" aria-hidden />
+                      )}
+                      {isVideo ? t("newsSection.video") : t("newsSection.news")}
+                    </span>
+                    <span className="text-[11.5px] text-muted-foreground nums">
+                      {new Date(item.published_at).toLocaleDateString(
+                        dateLocaleFor(i18n.language),
+                      )}
+                    </span>
+                  </div>
 
-                      <div className="flex flex-1 flex-col p-4">
-                        <div className="mb-3 flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-primary">
-                            {isVideo ? (
-                              <PlayCircle className="h-3 w-3" aria-hidden />
-                            ) : (
-                              <Newspaper className="h-3 w-3" aria-hidden />
-                            )}
-                            {isVideo ? t("newsSection.video") : t("newsSection.news")}
-                          </span>
-                          <span className="text-[11.5px] text-muted-foreground nums">
-                            {new Date(item.published_at).toLocaleDateString(
-                              dateLocaleFor(i18n.language),
-                            )}
-                          </span>
-                        </div>
+                  <h3 className="line-clamp-2 text-[15px] font-bold leading-[1.6] text-foreground transition-colors group-hover:text-primary">
+                    {item.title}
+                  </h3>
 
-                        <h3 className="line-clamp-2 text-[16px] font-bold leading-7 text-foreground transition-colors group-hover:text-primary">
-                          {item.title}
-                        </h3>
+                  {item.description && (
+                    <p className="mt-1 line-clamp-2 text-[12.75px] leading-[1.7] text-muted-foreground">
+                      {item.description}
+                    </p>
+                  )}
 
-                        {item.description && (
-                          <p className="mt-2 line-clamp-3 flex-1 text-[13.5px] leading-7 text-muted-foreground">
-                            {item.description}
-                          </p>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => openPreview(item)}
-                          className="mt-4 inline-flex items-center gap-1 text-[12.5px] font-semibold text-primary hover:underline self-start"
-                        >
-                          {isVideo ? t("newsSection.watch") : t("newsSection.readMore")}
-                          {isVideo ? (
-                            <PlayCircle className="h-3 w-3" aria-hidden />
-                          ) : (
-                            <ExternalLink className="h-3 w-3" aria-hidden />
-                          )}
-                        </button>
-                      </div>
-                    </article>
-                  </CarouselItem>
-                );
-              })}
-            </CarouselContent>
-            <CarouselPrevious className="hidden md:flex" />
-            <CarouselNext className="hidden md:flex" />
-          </Carousel>
-        </div>
+                  {hasTarget && (
+                    <button
+                      type="button"
+                      onClick={() => openPreview(item)}
+                      className="mt-auto inline-flex items-center gap-1 self-start pt-2.5 text-[12.5px] font-semibold text-primary hover:underline"
+                    >
+                      {isVideo ? t("newsSection.watch") : t("newsSection.readMore")}
+                      {isVideo ? (
+                        <PlayCircle className="h-3 w-3" aria-hidden />
+                      ) : (
+                        <ExternalLink className="h-3 w-3" aria-hidden />
+                      )}
+                    </button>
+                  )}
+                </div>
+              </article>
+            );
+          }}
+        />
       </div>
 
       <Dialog open={!!selected} onOpenChange={(open) => !open && setSelected(null)}>
         <DialogContent
+          ref={dialogRef}
           onPointerDownOutside={(e) => e.preventDefault()}
           onInteractOutside={(e) => e.preventDefault()}
           onEscapeKeyDown={(e) => e.preventDefault()}
+          onOpenAutoFocus={(event) => {
+            // Focus the close button instead of letting the YouTube iframe
+            // grab initial focus, so Escape closes the dialog immediately.
+            event.preventDefault();
+            dialogRef.current
+              ?.querySelector<HTMLElement>('button[aria-label="إغلاق"]')
+              ?.focus();
+          }}
           className={
-            (() => {
-              const isShort = selected?.video_url
-                ? getVideoEmbed(selected.video_url)?.isShort
-                : false;
-              return isShort
-                ? "w-[calc(100vw-1.5rem)] max-w-[420px] sm:max-w-[440px] max-h-[92dvh] overflow-hidden rounded-[24px] border border-white/10 bg-zinc-950 p-0 text-white shadow-2xl shadow-black/60 gap-0 !bg-zinc-950"
-                : "w-[calc(100vw-1.5rem)] max-w-3xl sm:max-w-4xl max-h-[92dvh] overflow-hidden rounded-[24px] border border-white/10 bg-zinc-950 p-0 text-white shadow-2xl shadow-black/60 gap-0 !bg-zinc-950";
-            })()
+            selectedIsShort
+              ? "w-[calc(100vw-1.5rem)] max-w-[420px] sm:max-w-[440px] max-h-[92dvh] overflow-hidden rounded-[24px] border border-white/10 bg-zinc-950 p-0 text-white shadow-2xl shadow-black/60 gap-0 !bg-zinc-950"
+              : "w-[calc(100vw-1.5rem)] max-w-3xl sm:max-w-4xl max-h-[92dvh] overflow-hidden rounded-[24px] border border-white/10 bg-zinc-950 p-0 text-white shadow-2xl shadow-black/60 gap-0 !bg-zinc-950"
           }
         >
           {selected && (
             <div className="flex max-h-[92dvh] flex-col overflow-y-auto">
               {/* Header — leaves room for the close button (end side) */}
-              <DialogHeader className="shrink-0 px-5 pb-3 pt-5 text-start sm:px-6 sm:pt-6 sm:pe-14">
+              <DialogHeader className="shrink-0 pb-3 pe-14 pt-5 ps-5 text-start sm:pt-6 sm:ps-6">
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[11px] font-bold text-white ring-1 ring-white/10">
                     <PlayCircle className="h-3.5 w-3.5" aria-hidden />
@@ -350,18 +427,28 @@ const NewsUpdatesSection = () => {
                 <DialogTitle className="mt-3 line-clamp-2 text-[16px] font-bold leading-8 text-white">
                   {selected.title}
                 </DialogTitle>
-
+                <DialogDescription className="sr-only">
+                  {selected.description || selected.title}
+                </DialogDescription>
               </DialogHeader>
 
               {/* Video — flush frame with rounded inset */}
               <div className="shrink-0 px-3 sm:px-4">
-                <div className="overflow-hidden rounded-2xl bg-black ring-1 ring-white/10">
+                <div
+                  className={`overflow-hidden rounded-2xl bg-black ring-1 ring-white/10 ${
+                    selectedIsShort ? "mx-auto w-fit" : ""
+                  }`}
+                >
                   <VideoEmbed
                     key={selected.id}
                     url={selected.video_url || selected.link_url}
                     title={selected.title}
                     autoplay
-                    className="rounded-none"
+                    className={
+                      selectedIsShort
+                        ? "!w-auto h-[min(calc(92dvh-13rem),620px)] rounded-none"
+                        : "rounded-none"
+                    }
                   />
                 </div>
               </div>
