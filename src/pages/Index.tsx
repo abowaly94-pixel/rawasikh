@@ -53,6 +53,7 @@ import {
 import { resolvePrice, formatPrice, perLevelLabel, type PricesMap } from "@/lib/coursePrice";
 import { getLocalizedCourseDescription, getLocalizedCourseTitle } from "@/lib/courseTranslations";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { Ease, resetTweenTarget, timeline, tween } from "@/lib/tween";
 import { gsap } from "@/lib/gsap";
 import heroScholar from "@/assets/hero-scholar.jpg";
 import serviceTraining from "@/assets/services/service-training.jpg";
@@ -292,24 +293,65 @@ const Index = () => {
     }),
   );
 
-  // Hero choreography: the headline lines rise out of a mask, then the arch
-  // and its halo drift at different speeds as the hero leaves the viewport.
-  // This mirrors the layered, scroll-linked entrance used by the reference
-  // site while keeping our own quieter amplitude.
+  // Hero choreography: headline lines rise out of their masks in a
+  // TweenJS-style timeline, the gilded ring settles in and the halo blooms,
+  // while the arch and halo drift at different speeds as the hero leaves the
+  // viewport. The small rating chip keeps a slow sine-eased float loop.
   useLayoutEffect(() => {
     const hero = heroRef.current;
     if (!hero || reducedMotion) return;
 
-    const ctx = gsap.context(() => {
-      gsap.from(".hero-line-inner", {
-        yPercent: 118,
-        skewY: 5,
-        duration: 1.15,
-        ease: "power4.out",
-        stagger: 0.12,
-        delay: 0.12,
-      });
+    const lines = Array.from(hero.querySelectorAll<HTMLElement>(".hero-line-inner"));
+    const ring = hero.querySelector<HTMLElement>(".hero-gold-ring");
+    const halo = hero.querySelector<HTMLElement>(".hero-halo");
+    const floatBadge = hero.querySelector<HTMLElement>(".hero-float-inner");
 
+    const intro = timeline();
+    lines.forEach((line, index) => {
+      intro.add(
+        tween(line, { paused: true }).fromTo(
+          { yPercent: 118, skewY: 5 },
+          { yPercent: 0, skewY: 0 },
+          1180 - index * 60,
+          Ease.quartOut,
+        ),
+        index * 110,
+      );
+    });
+    if (ring) {
+      intro.add(
+        tween(ring, { paused: true }).fromTo(
+          { opacity: 0, scale: 0.975 },
+          { opacity: 1, scale: 1 },
+          950,
+          Ease.cubicOut,
+        ),
+        240,
+      );
+    }
+    if (halo) {
+      intro.add(
+        tween(halo, { paused: true }).fromTo(
+          { opacity: 0 },
+          { opacity: 0.7 },
+          1300,
+          Ease.sineOut,
+        ),
+        160,
+      );
+    }
+    intro.play();
+
+    const canFloat =
+      Boolean(floatBadge) && window.matchMedia("(min-width: 640px)").matches;
+    const floatTween = canFloat && floatBadge
+      ? tween(floatBadge, { loop: true })
+          .fromTo({ y: 0 }, { y: -6 }, 2400, Ease.sineInOut)
+          .to({ y: 0 }, 2400, Ease.sineInOut)
+          .play()
+      : null;
+
+    const ctx = gsap.context(() => {
       gsap.to(".hero-arch", {
         yPercent: 6,
         ease: "none",
@@ -333,7 +375,28 @@ const Index = () => {
       });
     }, hero);
 
-    return () => ctx.revert();
+    return () => {
+      intro.destroy();
+      floatTween?.destroy();
+      lines.forEach((line) => {
+        line.style.removeProperty("transform");
+        resetTweenTarget(line);
+      });
+      if (ring) {
+        ring.style.removeProperty("transform");
+        ring.style.removeProperty("opacity");
+        resetTweenTarget(ring);
+      }
+      if (halo) {
+        halo.style.removeProperty("opacity");
+        resetTweenTarget(halo);
+      }
+      if (floatBadge) {
+        floatBadge.style.removeProperty("transform");
+        resetTweenTarget(floatBadge);
+      }
+      ctx.revert();
+    };
   }, [reducedMotion]);
 
   // A few pixels of pointer depth on the hero portrait. The values are written
@@ -617,7 +680,7 @@ const Index = () => {
 
                 {/* Gilded outer ring — the arch reads as a frame, not a photo card. */}
                 <div
-                  className="pointer-events-none absolute -inset-2.5 rounded-b-[38px] rounded-t-full border border-gold/25"
+                  className="hero-gold-ring pointer-events-none absolute -inset-2.5 rounded-b-[38px] rounded-t-full border border-gold/25"
                   aria-hidden
                 />
 
@@ -651,15 +714,17 @@ const Index = () => {
                 </div>
 
                 {/* Floating: rating */}
-                <div className="hero-parallax-float absolute -end-3 bottom-10 hidden items-center gap-2.5 rounded-2xl border border-border bg-card/95 px-3.5 py-2.5 shadow-lg backdrop-blur sm:flex">
-                  <span className="flex items-center gap-0.5">
-                    {Array.from({ length: 5 }).map((_, index) => (
-                      <Star key={index} className="h-3.5 w-3.5 fill-gold text-gold" aria-hidden />
-                    ))}
-                  </span>
-                  <span className="text-[12px] font-bold text-foreground nums" dir="ltr">
-                    4.9
-                  </span>
+                <div className="hero-parallax-float absolute -end-3 bottom-10 hidden sm:block">
+                  <div className="hero-float-inner flex items-center gap-2.5 rounded-2xl border border-border bg-card/95 px-3.5 py-2.5 shadow-lg backdrop-blur">
+                    <span className="flex items-center gap-0.5">
+                      {Array.from({ length: 5 }).map((_, index) => (
+                        <Star key={index} className="h-3.5 w-3.5 fill-gold text-gold" aria-hidden />
+                      ))}
+                    </span>
+                    <span className="text-[12px] font-bold text-foreground nums" dir="ltr">
+                      4.9
+                    </span>
+                  </div>
                 </div>
               </div>
             </Reveal>

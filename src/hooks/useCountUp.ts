@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Ease, tween } from "@/lib/tween";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 interface UseCountUpOptions {
@@ -12,12 +13,11 @@ interface UseCountUpOptions {
   delay?: number;
 }
 
-const easeOutCubic = (value: number) => 1 - Math.pow(1 - value, 3);
-
 /**
- * requestAnimationFrame counter with a soft ease-out. It animates from zero
- * only once the section is visible, and jumps straight to the final value when
- * the visitor prefers reduced motion.
+ * Visibility-triggered counter driven by the shared TweenJS-style engine:
+ * a wait → call → to sequence with a soft cubic-out settle. It animates from
+ * zero only once the section is visible, and jumps straight to the final value
+ * when the visitor prefers reduced motion.
  */
 export const useCountUp = ({
   end,
@@ -36,30 +36,23 @@ export const useCountUp = ({
       return;
     }
 
-    let frame = 0;
-    let timeout = 0;
+    const state = { value: 0 };
+    let active = delay <= 0;
 
-    const run = () => {
-      const startedAt = performance.now();
-
-      const tick = (now: number) => {
-        const progress = Math.min((now - startedAt) / duration, 1);
-        setValue(Math.round(end * easeOutCubic(progress)));
-        if (progress < 1) frame = requestAnimationFrame(tick);
-      };
-
-      frame = requestAnimationFrame(tick);
-    };
-
-    if (delay > 0) {
-      timeout = window.setTimeout(run, delay);
-    } else {
-      run();
-    }
+    const animation = tween(state)
+      .wait(delay)
+      .call(() => {
+        active = true;
+      })
+      .to({ value: end }, duration, Ease.cubicOut)
+      .onUpdate(() => {
+        if (active) setValue(Math.round(state.value));
+      })
+      .onComplete(() => setValue(end))
+      .play();
 
     return () => {
-      window.clearTimeout(timeout);
-      cancelAnimationFrame(frame);
+      animation.destroy();
     };
   }, [delay, duration, end, reducedMotion, start]);
 

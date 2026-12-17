@@ -806,7 +806,7 @@
     --hero-y: 0px;
   }
 
-  /* Headline lines are masked and raised by GSAP on first paint. */
+  /* Headline lines are masked and raised by the hero Tween timeline on first paint. */
   .hero-line-inner {
     transform-origin: left top;
     will-change: transform;
@@ -921,7 +921,9 @@
 
   .hero-arch,
   .hero-halo,
-  .hero-line-inner {
+  .hero-gold-ring,
+  .hero-line-inner,
+  .hero-float-inner {
     transform: none !important;
   }
 

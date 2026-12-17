@@ -1,6 +1,6 @@
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { cn } from "@/lib/utils";
-import CountUp from "@/components/site/CountUp";
+import { Ease, tween } from "@/lib/tween";
 import { useInView } from "@/hooks/useInView";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
@@ -19,8 +19,31 @@ const MetricRing = ({ value, label, tone = "light", className }: MetricRingProps
   const reducedMotion = usePrefersReducedMotion();
   const dark = tone === "dark";
   const gradientId = `metric-ring-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const progress = inView ? value : 0;
-  const offset = CIRCUMFERENCE - (progress / 100) * CIRCUMFERENCE;
+  const [progress, setProgress] = useState(0);
+
+  // One tween drives both the arc and the number so they settle together.
+  useEffect(() => {
+    if (!inView) return;
+
+    if (reducedMotion || typeof window === "undefined") {
+      setProgress(value);
+      return;
+    }
+
+    const state = { value: 0 };
+    const animation = tween(state)
+      .to({ value }, 1400, Ease.quartOut)
+      .onUpdate(() => setProgress(state.value))
+      .onComplete(() => setProgress(value))
+      .play();
+
+    return () => {
+      animation.destroy();
+    };
+  }, [inView, reducedMotion, value]);
+
+  const shownProgress = reducedMotion ? (inView ? value : 0) : progress;
+  const offset = CIRCUMFERENCE - (shownProgress / 100) * CIRCUMFERENCE;
 
   return (
     <div
@@ -55,24 +78,19 @@ const MetricRing = ({ value, label, tone = "light", className }: MetricRingProps
           strokeLinecap="round"
           strokeDasharray={CIRCUMFERENCE}
           strokeDashoffset={offset}
-          style={{
-            transition: reducedMotion
-              ? "none"
-              : "stroke-dashoffset 1.35s cubic-bezier(0.16, 1, 0.3, 1)",
-          }}
         />
       </svg>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <CountUp
-          value={value}
-          suffix="%"
-          duration={1350}
+        <span
+          aria-hidden
           className={cn(
             "font-display text-[27px] font-bold leading-none",
             dark ? "text-white" : "text-foreground",
           )}
-        />
+        >
+          {Math.round(shownProgress)}%
+        </span>
       </div>
     </div>
   );

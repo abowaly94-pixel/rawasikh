@@ -16,6 +16,7 @@ import {
 } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { Ease } from "@/lib/tween";
 import { cn } from "@/lib/utils";
 import "./FisheyeCarousel.css";
 
@@ -319,7 +320,7 @@ function FisheyeCarouselInner<T>(
       if (eng.tween) {
         const tw = eng.tween;
         const p = clamp((now - tw.start) / tw.dur, 0, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
+        const eased = Ease.cubicOut(p);
         eng.offset = tw.from + (tw.to - tw.from) * eased;
         if (p >= 1) {
           eng.offset = tw.to;

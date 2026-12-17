@@ -96,7 +96,11 @@ const StatsGrid = ({
                         )}
                       />
                     ) : (
-                      <CountUp value={stat.value} suffix={stat.suffix} />
+                      <CountUp
+                        value={stat.value}
+                        suffix={stat.suffix}
+                        delay={Math.min(index, 3) * 90}
+                      />
                     )}
                   </div>
                   <p

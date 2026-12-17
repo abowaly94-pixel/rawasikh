@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
+import { Ease } from "@/lib/tween";
 import { cn } from "@/lib/utils";
 import showcaseTraining from "@/assets/services/showcase-training.jpg";
 import serviceAcademic from "@/assets/services/service-academic.jpg";
@@ -118,7 +119,6 @@ const coverAt = (t: number) => {
 };
 
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
-const easeOutQuad = (value: number) => value * (2 - value);
 
 const layersOf = (slide: HTMLElement | null) =>
   slide ? Array.from(slide.querySelectorAll<HTMLElement>("[data-layer]")) : [];
@@ -381,7 +381,7 @@ const ServiceShowcase = () => {
           layer.style.transform = `translateX(${dir * cover * 0.14 * factor * frameWidth}px)`;
         });
 
-        const incoming = easeOutQuad(clamp01((progress - 0.5) / 0.42));
+        const incoming = Ease.quadOut(clamp01((progress - 0.5) / 0.42));
         layersOf(to).forEach((layer) => {
           const name = layer.dataset.layer as keyof typeof LAYER_FACTORS;
           const factor = LAYER_FACTORS[name] ?? 0;
