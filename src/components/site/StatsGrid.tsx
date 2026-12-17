@@ -14,13 +14,115 @@ interface StatsGridProps {
   stats: StatItem[];
   loading?: boolean;
   className?: string;
+  /**
+   * "editorial" keeps the classic hairline-divided board (used on inner pages).
+   * "overlay" renders image-forward tiles with the metric set over the photo,
+   * which is more compact and balanced beside a short heading.
+   */
+  variant?: "editorial" | "overlay";
 }
 
 /**
- * Editorial stat grid: expressive imagery on top, numbers and hairlines below.
+ * Editorial stat grid: expressive imagery with numbers and hairlines.
  * Colors come from theme-flipping tokens so dark mode stays readable.
  */
-const StatsGrid = ({ stats, loading = false, className }: StatsGridProps) => {
+const StatsGrid = ({
+  stats,
+  loading = false,
+  className,
+  variant = "editorial",
+}: StatsGridProps) => {
+  if (variant === "overlay") {
+    return (
+      <div
+        className={cn("grid grid-cols-2 gap-4 sm:gap-5", className)}
+        aria-busy={loading}
+      >
+        {stats.map((stat, index) => {
+          const hasImage = Boolean(stat.image);
+          return (
+            <Reveal key={stat.label} delay={Math.min(index, 3) * 70}>
+              <article
+                className={cn(
+                  "group relative aspect-square overflow-hidden rounded-2xl border border-border shadow-xs transition-shadow duration-500 hover:shadow-lg sm:aspect-[4/3] sm:rounded-[22px]",
+                  hasImage ? "bg-ink" : "bg-card",
+                )}
+              >
+                {hasImage ? (
+                  <>
+                    <img
+                      src={stat.image}
+                      alt={stat.imageAlt ?? ""}
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                    />
+                    <div
+                      className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/95 via-ink/40 to-ink/5"
+                      aria-hidden
+                    />
+                  </>
+                ) : (
+                  <div
+                    className="absolute inset-0 bg-gradient-to-br from-brand-soft via-card to-muted"
+                    aria-hidden
+                  />
+                )}
+
+                <span
+                  className={cn(
+                    "absolute start-3 top-3 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-[0.16em] nums backdrop-blur-sm",
+                    hasImage
+                      ? "border border-white/15 bg-ink/30 text-white/90"
+                      : "border border-border bg-card/70 text-muted-foreground",
+                  )}
+                  aria-hidden
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-5">
+                  <div
+                    className={cn(
+                      "flex items-baseline gap-0.5 font-display text-[28px] font-bold leading-none tracking-tight sm:text-[42px]",
+                      hasImage ? "text-white" : "text-foreground",
+                    )}
+                  >
+                    {loading ? (
+                      <span
+                        className={cn(
+                          "inline-block h-[28px] w-14 animate-pulse rounded sm:h-[42px] sm:w-16",
+                          hasImage ? "bg-white/25" : "bg-border",
+                        )}
+                      />
+                    ) : (
+                      <CountUp value={stat.value} suffix={stat.suffix} />
+                    )}
+                  </div>
+                  <p
+                    className={cn(
+                      "mt-1.5 max-w-[15rem] text-[12px] leading-5 sm:mt-2 sm:text-[13px] sm:leading-6",
+                      hasImage ? "text-white/80" : "text-muted-foreground",
+                    )}
+                  >
+                    {stat.label}
+                  </p>
+                  <span
+                    className={cn(
+                      "mt-2 block h-[2px] w-7 rounded-full sm:mt-3",
+                      hasImage ? "bg-gold" : "bg-primary/40",
+                    )}
+                    aria-hidden
+                  />
+                </div>
+              </article>
+            </Reveal>
+          );
+        })}
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(

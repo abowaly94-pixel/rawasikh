@@ -35,30 +35,30 @@ const ImpactSection = () => {
       />
       <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.03]" aria-hidden />
 
-      <div className="shell relative py-12 lg:py-16">
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-12">
+      <div className="shell relative py-14 md:py-20">
+        <div className="grid gap-10 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:gap-14">
           <Reveal>
             <div>
-              <h2 className="max-w-md text-[26px] font-bold leading-[1.45] text-foreground sm:text-[32px]">
+              <h2 className="max-w-md text-[26px] font-bold leading-[1.45] text-foreground sm:text-[32px] lg:text-[38px]">
                 {t("impact.title")}
                 <span className="text-gradient-brand"> {t("impact.titleHighlight")}</span>
               </h2>
 
               <div className="rule-gold" aria-hidden />
 
-              <p className="mt-4 max-w-md text-[13.5px] leading-8 text-muted-foreground">
+              <p className="mt-4 max-w-md text-[14.5px] leading-8 text-muted-foreground">
                 {t("impact.description")}
               </p>
 
               <Link
                 to="/about"
-                className="group mt-5 inline-flex items-center gap-1.5 text-[13px] font-semibold text-primary"
+                className="group mt-6 inline-flex items-center gap-1.5 text-[13.5px] font-semibold text-primary"
               >
                 <span className="border-b border-transparent pb-0.5 transition-colors group-hover:border-primary">
                   {t("impact.viewAll")}
                 </span>
                 <ArrowIcon
-                  className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-x-0.5"
+                  className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5"
                   aria-hidden
                 />
               </Link>
@@ -66,8 +66,8 @@ const ImpactSection = () => {
           </Reveal>
 
           <div>
-            <StatsGrid stats={stats} loading={isLoading} />
-            <p className="mt-3 text-[11px] text-muted-foreground/70">{t("impact.note")}</p>
+            <StatsGrid stats={stats} loading={isLoading} variant="overlay" />
+            <p className="mt-4 text-[11.5px] text-muted-foreground/70">{t("impact.note")}</p>
           </div>
         </div>
       </div>

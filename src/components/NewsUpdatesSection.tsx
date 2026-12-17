@@ -31,15 +31,16 @@ const getYouTubeId = (url: string): string | null => {
 
 type YouTubeThumbStep = {
   src: string;
-  /** Run pillarbox detection on load and crop the baked-in side bars. */
-  detectPillarbox: boolean;
+  /** Run black-bar detection on load and crop any baked-in letterbox/pillarbox bars. */
+  detectBars: boolean;
 };
 
 /**
  * Ordered thumbnail sources for a YouTube video.
  * Shorts get YouTube's portrait "original aspect ratio" thumbnail first —
- * their 16:9 `maxresdefault` is the vertical frame pillarboxed with black
- * bars. Everything else falls back to `maxresdefault` → `hqdefault`.
+ * their 16:9 `sddefault` is the vertical frame pillarboxed with black
+ * bars. `sddefault` is reliable across uploads (unlike `maxresdefault`,
+ * which 404s on some videos), and `hqdefault` is the final safety net.
  */
 const getYouTubeThumbSteps = (url: string): YouTubeThumbStep[] => {
   const id = getYouTubeId(url);
@@ -47,65 +48,100 @@ const getYouTubeThumbSteps = (url: string): YouTubeThumbStep[] => {
   const yt = (name: string) => `https://i.ytimg.com/vi/${id}/${name}.jpg`;
   if (/\/shorts\//.test(url)) {
     return [
-      { src: yt("oar2"), detectPillarbox: false },
-      { src: yt("maxresdefault"), detectPillarbox: true },
-      { src: yt("hqdefault"), detectPillarbox: true },
+      { src: yt("oar2"), detectBars: false },
+      { src: yt("sddefault"), detectBars: true },
+      { src: yt("hqdefault"), detectBars: true },
     ];
   }
   return [
-    { src: yt("maxresdefault"), detectPillarbox: true },
-    { src: yt("hqdefault"), detectPillarbox: true },
+    { src: yt("sddefault"), detectBars: true },
+    { src: yt("hqdefault"), detectBars: true },
   ];
 };
 
-const PILLARBOX_SAMPLE_W = 96;
-const PILLARBOX_SAMPLE_H = 54;
+const BAR_SAMPLE_W = 96;
+const BAR_SAMPLE_H = 54;
 
-type MediaCrop = { left: number; width: number };
+type MediaCrop = { left: number; top: number; width: number; height: number };
 
 /**
- * Detect black pillarbox bars baked into a 16:9 YouTube thumbnail (vertical
- * videos uploaded as regular videos). Returns the crop needed to make the
- * actual content fill the card width, or null when the image is full-bleed.
+ * Detect black bars baked into a YouTube thumbnail and return the crop that
+ * makes the actual picture fill the card. Handles both pillarboxing (vertical
+ * videos uploaded as regular videos) and letterboxing (`sddefault`/`hqdefault`
+ * wrap 16:9 frames in a 4:3 image with black top/bottom bars), or a mix of
+ * both. Returns null when the image is already full-bleed.
  * YouTube's image CDN sends `Access-Control-Allow-Origin: *`, so the sampled
  * canvas is readable.
  */
-const detectPillarboxCrop = (img: HTMLImageElement): MediaCrop | null => {
+const detectBarsCrop = (img: HTMLImageElement): MediaCrop | null => {
   try {
     const canvas = document.createElement("canvas");
-    canvas.width = PILLARBOX_SAMPLE_W;
-    canvas.height = PILLARBOX_SAMPLE_H;
+    canvas.width = BAR_SAMPLE_W;
+    canvas.height = BAR_SAMPLE_H;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) return null;
-    ctx.drawImage(img, 0, 0, PILLARBOX_SAMPLE_W, PILLARBOX_SAMPLE_H);
-    const { data } = ctx.getImageData(0, 0, PILLARBOX_SAMPLE_W, PILLARBOX_SAMPLE_H);
+    ctx.drawImage(img, 0, 0, BAR_SAMPLE_W, BAR_SAMPLE_H);
+    const { data } = ctx.getImageData(0, 0, BAR_SAMPLE_W, BAR_SAMPLE_H);
+
+    // Near-black pixel threshold (pure black bars average well under 14/255).
+    const isLit = (x: number, y: number) => {
+      const i = (y * BAR_SAMPLE_W + x) * 4;
+      return data[i] + data[i + 1] + data[i + 2] > 42;
+    };
 
     const colIsContent = (x: number) => {
-      for (let y = 0; y < PILLARBOX_SAMPLE_H; y += 1) {
-        const i = (y * PILLARBOX_SAMPLE_W + x) * 4;
-        if (data[i] + data[i + 1] + data[i + 2] > 42) return true;
+      for (let y = 0; y < BAR_SAMPLE_H; y += 1) {
+        if (isLit(x, y)) return true;
       }
       return false;
     };
 
-    let start = 0;
-    while (start < PILLARBOX_SAMPLE_W && !colIsContent(start)) start += 1;
-    let end = PILLARBOX_SAMPLE_W - 1;
-    while (end >= start && !colIsContent(end)) end -= 1;
-    if (start >= end) return null;
+    let startX = 0;
+    while (startX < BAR_SAMPLE_W && !colIsContent(startX)) startX += 1;
+    let endX = BAR_SAMPLE_W - 1;
+    while (endX >= startX && !colIsContent(endX)) endX -= 1;
+    if (startX >= endX) return null;
 
-    const contentW = end - start + 1;
-    const contentFrac = contentW / PILLARBOX_SAMPLE_W;
-    const leftBarFrac = start / PILLARBOX_SAMPLE_W;
-    const rightBarFrac = (PILLARBOX_SAMPLE_W - 1 - end) / PILLARBOX_SAMPLE_W;
+    const contentW = endX - startX + 1;
+    const contentWFrac = contentW / BAR_SAMPLE_W;
+    const leftBarFrac = startX / BAR_SAMPLE_W;
+    const rightBarFrac = (BAR_SAMPLE_W - 1 - endX) / BAR_SAMPLE_W;
+    const pillarboxed =
+      contentWFrac <= 0.82 &&
+      leftBarFrac >= 0.03 &&
+      rightBarFrac >= 0.03 &&
+      Math.abs(leftBarFrac - rightBarFrac) <= 0.08;
 
-    const pillarboxed = contentFrac <= 0.82 && leftBarFrac >= 0.03 && rightBarFrac >= 0.03;
-    const centered = Math.abs(leftBarFrac - rightBarFrac) <= 0.08;
-    if (!pillarboxed || !centered) return null;
+    const rowIsContent = (y: number) => {
+      for (let x = startX; x <= endX; x += 1) {
+        if (isLit(x, y)) return true;
+      }
+      return false;
+    };
+
+    let startY = 0;
+    while (startY < BAR_SAMPLE_H && !rowIsContent(startY)) startY += 1;
+    let endY = BAR_SAMPLE_H - 1;
+    while (endY >= startY && !rowIsContent(endY)) endY -= 1;
+    if (startY >= endY) return null;
+
+    const contentH = endY - startY + 1;
+    const contentHFrac = contentH / BAR_SAMPLE_H;
+    const topBarFrac = startY / BAR_SAMPLE_H;
+    const bottomBarFrac = (BAR_SAMPLE_H - 1 - endY) / BAR_SAMPLE_H;
+    const letterboxed =
+      contentHFrac <= 0.86 &&
+      topBarFrac >= 0.025 &&
+      bottomBarFrac >= 0.025 &&
+      Math.abs(topBarFrac - bottomBarFrac) <= 0.08;
+
+    if (!pillarboxed && !letterboxed) return null;
 
     return {
-      left: -(start / contentW) * 100,
-      width: (PILLARBOX_SAMPLE_W / contentW) * 100,
+      left: pillarboxed ? -(startX / contentW) * 100 : 0,
+      width: pillarboxed ? (BAR_SAMPLE_W / contentW) * 100 : 100,
+      top: letterboxed ? -(startY / contentH) * 100 : 0,
+      height: letterboxed ? (BAR_SAMPLE_H / contentH) * 100 : 100,
     };
   } catch {
     // Canvas unavailable or tainted — keep the plain thumbnail.
@@ -155,7 +191,7 @@ const NewsCardMedia = ({
         loading="lazy"
         decoding="async"
         draggable={false}
-        crossOrigin={ytStep.detectPillarbox ? "anonymous" : undefined}
+        crossOrigin={ytStep.detectBars ? "anonymous" : undefined}
         onError={advance}
         onLoad={(event) => {
           const image = event.currentTarget;
@@ -164,17 +200,18 @@ const NewsCardMedia = ({
             advance();
             return;
           }
-          if (ytStep.detectPillarbox) setCrop(detectPillarboxCrop(image));
+          if (ytStep.detectBars) setCrop(detectBarsCrop(image));
         }}
         className={
-          crop ? "absolute top-0 max-w-none object-cover" : "relative h-full w-full object-cover"
+          crop ? "absolute max-w-none object-cover" : "relative h-full w-full object-cover"
         }
         style={
           crop
             ? {
                 left: `${crop.left.toFixed(2)}%`,
+                top: `${crop.top.toFixed(2)}%`,
                 width: `${crop.width.toFixed(2)}%`,
-                height: "100%",
+                height: `${crop.height.toFixed(2)}%`,
                 objectPosition: "50% 38%",
               }
             : undefined

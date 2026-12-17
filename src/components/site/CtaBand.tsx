@@ -11,7 +11,7 @@ const CtaBand = () => {
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
 
   return (
-    <section className="bg-background pb-12 md:pb-16">
+    <section className="bg-background pb-14 pt-14 md:pb-20 md:pt-20">
       <div className="shell">
         <Reveal>
           <div

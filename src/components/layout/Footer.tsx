@@ -103,7 +103,6 @@ const Footer = () => {
               {[
                 { to: "/", label: t("nav.home"), onClick: () => window.scrollTo({ top: 0, behavior: 'auto' }) },
                 { to: "/courses", label: t("nav.courses") },
-                { to: "/teachers", label: t("nav.teachers") },
                 { to: "/level-assessment", label: t("nav.levelAssessment") },
                 { to: "/blog", label: t("nav.blog") },
                 { to: "/contact", label: t("nav.contact") },

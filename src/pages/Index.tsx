@@ -275,6 +275,7 @@ const Index = () => {
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
+  const [videoStarted, setVideoStarted] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
   const heroVisualRef = useRef<HTMLDivElement>(null);
@@ -387,6 +388,13 @@ const Index = () => {
     },
   });
   const homeVideoUrl = homeVideoSetting || "https://www.youtube.com/embed/FrAx3-Sgqho";
+  const homeVideoId =
+    homeVideoUrl.match(
+      /(?:youtube\.com\/(?:embed\/|watch\?v=|shorts\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,
+    )?.[1] ?? null;
+  const homeVideoPoster = homeVideoId
+    ? `https://i.ytimg.com/vi/${homeVideoId}/sddefault.jpg`
+    : null;
 
   const { data: courses, isLoading: coursesLoading } = useQuery({
     queryKey: ["featured_courses"],
@@ -825,7 +833,7 @@ const Index = () => {
                         className="pointer-events-none absolute inset-0"
                         style={{
                           background:
-                            "linear-gradient(to top, hsl(var(--card) / 0.94) 0%, hsl(var(--card) / 0.28) 16%, transparent 40%), radial-gradient(80% 60% at 100% 0%, hsl(var(--gold) / 0.16) 0%, transparent 60%)",
+                            "linear-gradient(to top, hsl(var(--ink) / 0.38) 0%, hsl(var(--ink) / 0.08) 18%, transparent 42%), radial-gradient(80% 60% at 100% 0%, hsl(var(--gold) / 0.14) 0%, transparent 60%)",
                         }}
                         aria-hidden
                       />
@@ -954,15 +962,56 @@ const Index = () => {
                   aria-hidden
                 />
                 <div className="relative overflow-hidden rounded-3xl border border-border bg-ink shadow-lg">
-                  <div className="aspect-video">
-                    <iframe
-                      src={homeVideoUrl}
-                      title="Rawasikh Introduction"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="h-full w-full"
-                      loading="lazy"
-                    />
+                  <div className="relative aspect-video">
+                    {homeVideoId && homeVideoPoster && !videoStarted ? (
+                      <button
+                        type="button"
+                        onClick={() => setVideoStarted(true)}
+                        aria-label={t("newsSection.watch")}
+                        className="group relative block h-full w-full cursor-pointer"
+                      >
+                        <img
+                          src={homeVideoPoster}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          onError={(event) => {
+                            const img = event.currentTarget;
+                            if (!img.dataset.fallback) {
+                              img.dataset.fallback = "1";
+                              img.src = `https://i.ytimg.com/vi/${homeVideoId}/hqdefault.jpg`;
+                            }
+                          }}
+                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        />
+                        <span
+                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/15 to-ink/10"
+                          aria-hidden
+                        />
+                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-primary shadow-xl ring-4 ring-white/25 transition-transform duration-300 group-hover:scale-110 sm:h-20 sm:w-20">
+                            <PlayCircle className="h-9 w-9 sm:h-11 sm:w-11" strokeWidth={1.5} aria-hidden />
+                          </span>
+                        </span>
+                        <span className="pointer-events-none absolute bottom-4 start-4 inline-flex items-center gap-1.5 rounded-full bg-ink/65 px-3 py-1.5 text-[11.5px] font-semibold text-white backdrop-blur">
+                          <PlayCircle className="h-3.5 w-3.5 text-gold" aria-hidden />
+                          {t("newsSection.watch")}
+                        </span>
+                      </button>
+                    ) : (
+                      <iframe
+                        src={
+                          homeVideoId && videoStarted
+                            ? `https://www.youtube.com/embed/${homeVideoId}?autoplay=1&rel=0`
+                            : homeVideoUrl
+                        }
+                        title="Rawasikh Introduction"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="h-full w-full"
+                        loading={videoStarted ? "eager" : "lazy"}
+                      />
+                    )}
                   </div>
                 </div>
               </div>
