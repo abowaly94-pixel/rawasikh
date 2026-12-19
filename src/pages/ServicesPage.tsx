@@ -3,6 +3,8 @@ import { Link, useLocation } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SEO from "@/components/SEO";
+import Reveal from "@/components/site/Reveal";
+import CtaBand from "@/components/site/CtaBand";
 import { ArrowLeft, ArrowRight, Briefcase, Code2, GraduationCap, FileText, Languages } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
@@ -74,20 +76,25 @@ const ServicesPage = () => {
           aria-hidden
         />
         <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden />
-        <div className="shell py-6 lg:py-8 relative z-10">
+        <div className="shell py-10 lg:py-14 relative z-10">
           <div className="text-center max-w-2xl mx-auto">
-            <h1 className="text-balance text-3xl leading-[1.4] md:text-5xl font-bold text-foreground mb-4">
-              {t("servicesPage.title1")} <span className="text-primary">{t("servicesPage.title2")}</span>
-            </h1>
-            <p className="mx-auto max-w-xl text-base leading-8 text-foreground/70 font-medium md:text-lg">
-              {t("servicesPage.subtitle")}
-            </p>
+            <Reveal>
+              <h1 className="text-balance text-3xl leading-[1.4] md:text-5xl font-bold text-foreground mb-4">
+                {t("servicesPage.title1")} <span className="text-primary">{t("servicesPage.title2")}</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={110}>
+              <div className="rule-gold mx-auto" aria-hidden />
+              <p className="mx-auto mt-4 max-w-xl text-base leading-8 text-foreground/70 font-medium md:text-lg">
+                {t("servicesPage.subtitle")}
+              </p>
+            </Reveal>
           </div>
         </div>
       </section>
 
       {/* Services Detail */}
-      <section className="py-8 lg:py-12">
+      <section className="section-y">
         <div className="shell">
           <div className="grid gap-6 sm:grid-cols-2">
             {services.map((service, index) => {
@@ -98,6 +105,7 @@ const ServicesPage = () => {
                   id={service.id}
                   className={cn("h-full scroll-mt-24", isFeaturedWide && "sm:col-span-2")}
                 >
+                  <Reveal delay={Math.min(index, 4) * 70} className="h-full">
                   <article
                     className={cn(
                       "surface-card group flex h-full flex-col overflow-hidden",
@@ -175,6 +183,7 @@ const ServicesPage = () => {
                       </div>
                     </div>
                   </article>
+                  </Reveal>
                 </div>
               );
             })}
@@ -182,6 +191,7 @@ const ServicesPage = () => {
         </div>
       </section>
 
+      <CtaBand />
       <Footer />
     </div>
   );

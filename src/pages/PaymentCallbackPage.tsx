@@ -5,6 +5,7 @@ import { useCart } from "@/contexts/CartContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
+import Reveal from "@/components/site/Reveal";
 import { CheckCircle, XCircle, Loader2 } from "lucide-react";
 
 const PaymentCallbackPage = () => {
@@ -90,8 +91,9 @@ const PaymentCallbackPage = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
-      <main className="flex-1 flex items-center justify-center px-4">
-        <div className="text-center space-y-4 max-w-md mx-auto">
+      <main className="flex-1 flex items-center justify-center px-4 py-14">
+        <Reveal variant="scale" className="w-full max-w-md">
+        <div className="text-center space-y-4 mx-auto">
           {status === "loading" && (
             <>
               <Loader2 className="h-20 w-20 text-primary mx-auto animate-spin" />
@@ -125,6 +127,7 @@ const PaymentCallbackPage = () => {
             </>
           )}
         </div>
+        </Reveal>
       </main>
       <Footer />
     </div>

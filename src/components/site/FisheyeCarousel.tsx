@@ -80,6 +80,8 @@ type Engine = {
   tween: Tween | null;
   suppressUntil: number;
   last: number;
+  /** Eased 0..1 multiplier so hover/pause stops and resumes the drift softly. */
+  drift: number;
   pointer: { x: number; y: number; inside: boolean };
 };
 
@@ -93,13 +95,12 @@ type CardState = {
 };
 
 const DT = 16.6667;
-const DRIFT_SPEED = 0.5; // px per 60fps frame (~30px/s, left-to-right)
-const INTRO_DURATION = 1300;
-const INTRO_BOOST = 26;
+const DRIFT_SPEED = 0.85; // px per 60fps frame (~51px/s, left-to-right)
+const INTRO_DURATION = 650; // gentle ease-in to drift speed when the strip enters view
 const INERTIA = 0.91;
 const MAX_VELOCITY = 46;
 const HOVER_SCALE = 0.032;
-const TWEEN_MS = 540;
+const TWEEN_MS = 520;
 
 const clamp = (v: number, min: number, max: number) => Math.max(min, Math.min(max, v));
 
@@ -165,6 +166,7 @@ function FisheyeCarouselInner<T>(
     tween: null,
     suppressUntil: 0,
     last: 0,
+    drift: reducedMotion ? 0 : 1,
     pointer: { x: 0, y: 0, inside: false },
   });
   // Mirror the latest props into the engine without re-initialising it.
@@ -320,7 +322,9 @@ function FisheyeCarouselInner<T>(
       if (eng.tween) {
         const tw = eng.tween;
         const p = clamp((now - tw.start) / tw.dur, 0, 1);
-        const eased = Ease.cubicOut(p);
+        // Cubic ease-in-out starts and lands gently, so arrow steps glide
+        // between cards instead of snapping away at full speed.
+        const eased = Ease.cubicInOut(p);
         eng.offset = tw.from + (tw.to - tw.from) * eased;
         if (p >= 1) {
           eng.offset = tw.to;
@@ -331,20 +335,26 @@ function FisheyeCarouselInner<T>(
       if (eng.dragging) return;
 
       const isPaused = eng.pausedExternal || eng.focused || eng.hovered >= 0;
-      const base = eng.reducedMotion || isPaused ? 0 : DRIFT_SPEED;
+      // Ease the drift multiplier toward its target instead of cutting the
+      // motion dead, so pausing on hover or resuming afterwards stays fluid.
+      const targetDrift = eng.reducedMotion || isPaused ? 0 : 1;
+      eng.drift += (targetDrift - eng.drift) * Math.min(1, 0.13 * dt);
+      if (Math.abs(targetDrift - eng.drift) < 0.002) eng.drift = targetDrift;
+      const base = eng.reducedMotion ? 0 : DRIFT_SPEED * eng.drift;
 
-      let introVel = 0;
+      let introFactor = 1;
       if (!eng.reducedMotion && eng.intro) {
         if (eng.introStart === null) eng.introStart = now;
         const elapsed = now - eng.introStart;
         if (elapsed >= INTRO_DURATION) {
           eng.intro = false;
         } else {
-          introVel = INTRO_BOOST * Math.pow(1 - elapsed / INTRO_DURATION, 3);
+          // Smoothstep spin-up: zero velocity on entry, no sudden jump.
+          introFactor = smoothstep(0, INTRO_DURATION, elapsed);
         }
       }
 
-      eng.offset += (base + introVel + eng.vel) * dt;
+      eng.offset += (base * introFactor + eng.vel) * dt;
       eng.vel *= Math.pow(INERTIA, dt);
       if (Math.abs(eng.vel) < 0.02) eng.vel = 0;
     };
@@ -448,10 +458,13 @@ function FisheyeCarouselInner<T>(
           st.transform = transform;
         }
 
+        // Quantise edge blur to quarter-pixel steps so slow drifts don't
+        // rewrite the filter on every frame; large jumps stay invisible.
         const blur = smoothstep(0.7, 1.12, ax) * m.blurMax * (1 - st.hover);
-        if (Math.abs(blur - st.blur) > 0.05) {
-          el.style.filter = blur > 0.08 ? `blur(${blur.toFixed(2)}px)` : "";
-          st.blur = blur;
+        const targetBlur = blur > 0.3 ? Math.round(blur * 4) / 4 : 0;
+        if (Math.abs(targetBlur - st.blur) > 0.12) {
+          el.style.filter = targetBlur > 0 ? `blur(${targetBlur.toFixed(2)}px)` : "";
+          st.blur = targetBlur;
         }
 
         const opacity = 1 - smoothstep(0.82, 1.28, ax) * 0.35;

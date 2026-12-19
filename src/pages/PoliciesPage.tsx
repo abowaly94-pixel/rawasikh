@@ -2,6 +2,8 @@ import { useState } from "react";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SEO from "@/components/SEO";
+import Reveal from "@/components/site/Reveal";
+import CtaBand from "@/components/site/CtaBand";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CheckCircle2, Lock, FileWarning, Scale, Copyright, CreditCard, GraduationCap, Briefcase } from "lucide-react";
@@ -39,16 +41,29 @@ const PoliciesPage = () => {
       />
       <Header />
 
-      <section className="py-12 lg:py-16 bg-gradient-to-br from-secondary via-background to-muted relative overflow-hidden">
-        <div className="absolute top-20 right-[10%] w-72 h-72 bg-primary/20 rounded-full blur-3xl animate-pulse-slow" />
-        <div className="absolute bottom-10 left-[8%] w-64 h-64 bg-primary/10 rounded-full blur-3xl animate-pulse-slow" style={{ animationDelay: "2s" }} />
-        <div className="shell relative z-10">
+      <section className="relative overflow-hidden border-b border-border/70 bg-paper">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-70"
+          style={{
+            background:
+              "radial-gradient(80% 90% at 90% 0%, hsl(var(--primary) / 0.10) 0%, transparent 60%), radial-gradient(60% 70% at 0% 100%, hsl(var(--gold) / 0.12) 0%, transparent 65%)",
+          }}
+          aria-hidden
+        />
+        <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden />
+        <div className="shell relative z-10 py-10 lg:py-14">
           <div className="text-center max-w-2xl mx-auto">
-            <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-4">
-              {t(`${prefix}.title1`)} <span className="text-primary">{t(`${prefix}.title2`)}</span>
-            </h1>
-            <p className="text-muted-foreground text-lg mb-8">{t(`${prefix}.subtitle`)}</p>
+            <Reveal>
+              <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-3">
+                {t(`${prefix}.title1`)} <span className="text-primary">{t(`${prefix}.title2`)}</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={90}>
+              <div className="rule-gold mx-auto" aria-hidden />
+              <p className="text-muted-foreground text-lg mb-8 mt-4">{t(`${prefix}.subtitle`)}</p>
+            </Reveal>
 
+            <Reveal delay={160}>
             <Tabs value={audience} onValueChange={(v) => setAudience(v as Audience)}>
               <TabsList className="mx-auto">
                 <TabsTrigger value="student" className="gap-2">
@@ -61,14 +76,16 @@ const PoliciesPage = () => {
                 </TabsTrigger>
               </TabsList>
             </Tabs>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      <section className="py-12 lg:py-16">
+      <section className="section-y">
         <div className="shell">
           <div className="max-w-4xl mx-auto space-y-8">
 
+            <Reveal>
             <Card className="p-6 md:p-8">
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-2 bg-primary/10 rounded-xl"><Lock className="h-6 w-6 text-primary" /></div>
@@ -89,7 +106,9 @@ const PoliciesPage = () => {
               <h3 className="font-bold text-foreground mb-3 text-lg">{t(`${prefix}.privacy.shareTitle`)}</h3>
               <p className="text-muted-foreground leading-relaxed">{t(`${prefix}.privacy.share`)}</p>
             </Card>
+            </Reveal>
 
+            <Reveal delay={60}>
             <Card className="p-6 md:p-8">
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-2 bg-primary/10 rounded-xl"><Scale className="h-6 w-6 text-primary" /></div>
@@ -135,7 +154,9 @@ const PoliciesPage = () => {
                 ))}
               </ul>
             </Card>
+            </Reveal>
 
+            <Reveal delay={240}>
             <Card className="p-6 md:p-8">
               <div className="flex items-center gap-3 mb-6">
                 <div className="p-2 bg-primary/10 rounded-xl"><Copyright className="h-6 w-6 text-primary" /></div>
@@ -149,11 +170,13 @@ const PoliciesPage = () => {
                 ))}
               </ul>
             </Card>
+            </Reveal>
 
           </div>
         </div>
       </section>
 
+      <CtaBand />
       <Footer />
     </div>
   );

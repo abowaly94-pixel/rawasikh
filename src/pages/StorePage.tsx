@@ -6,6 +6,8 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SEO from "@/components/SEO";
 import SmartImage from "@/components/site/SmartImage";
+import Reveal from "@/components/site/Reveal";
+import CtaBand from "@/components/site/CtaBand";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,10 +103,16 @@ const StorePage = () => {
             aria-hidden
           />
           <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden />
-          <div className="shell relative z-10 py-6 lg:py-8">
+          <div className="shell relative z-10 py-10 lg:py-14">
             <div className="mx-auto max-w-2xl text-center">
-              <h1 className="text-balance text-3xl leading-[1.4] md:text-5xl font-bold text-foreground mb-4">{t("storePage.title")}</h1>
-              <p className="mx-auto max-w-xl text-base leading-8 text-foreground/70 font-medium md:text-lg mb-5">{t("storePage.subtitle")}</p>
+              <Reveal>
+                <h1 className="text-balance text-3xl leading-[1.4] md:text-5xl font-bold text-foreground mb-3">{t("storePage.title")}</h1>
+              </Reveal>
+              <Reveal delay={90}>
+                <div className="rule-gold mx-auto" aria-hidden />
+                <p className="mx-auto max-w-xl text-base leading-8 text-foreground/70 font-medium md:text-lg mt-4 mb-5">{t("storePage.subtitle")}</p>
+              </Reveal>
+              <Reveal delay={160}>
               <div className="flex items-center justify-center gap-4">
               <div className="max-w-md w-full relative">
                 <Search className={`absolute ${isRtl ? "right-3" : "left-3"} top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground`} />
@@ -119,6 +127,7 @@ const StorePage = () => {
                 )}
               </Button>
               </div>
+              </Reveal>
             </div>
           </div>
         </section>
@@ -139,7 +148,7 @@ const StorePage = () => {
           </section>
         )}
 
-        <section className="py-8 lg:py-12">
+        <section className="section-y">
           <div className="shell">
             {isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
@@ -153,8 +162,9 @@ const StorePage = () => {
               </div>
             ) : filteredProducts && filteredProducts.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-                {filteredProducts.map((product) => (
-                  <Card key={product.id} className="overflow-hidden hover:shadow-lg transition-shadow group cursor-pointer" onClick={() => navigate(`/store/${product.id}`)}>
+                {filteredProducts.map((product, index) => (
+                  <Reveal key={product.id} delay={Math.min(index, 7) * 45} className="h-full">
+                  <Card className="overflow-hidden hover:shadow-lg transition-shadow group cursor-pointer h-full flex flex-col" onClick={() => navigate(`/store/${product.id}`)}>
                     <div className="relative h-48 overflow-hidden bg-muted">
                       {product.image_url ? (
                         <SmartImage
@@ -182,7 +192,7 @@ const StorePage = () => {
                       )}
 
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="flex-1">
                       <p className="text-sm text-muted-foreground">{t("storePage.available")}: {product.stock_quantity} {t("storePage.pieces")}</p>
                     </CardContent>
                     <CardFooter className="flex items-center justify-between">
@@ -192,6 +202,7 @@ const StorePage = () => {
                       </Button>
                     </CardFooter>
                   </Card>
+                  </Reveal>
                 ))}
               </div>
             ) : (
@@ -203,6 +214,8 @@ const StorePage = () => {
             )}
           </div>
         </section>
+
+        <CtaBand />
       </main>
       <Footer />
     </div>

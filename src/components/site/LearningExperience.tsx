@@ -12,7 +12,6 @@ import {
 
 import SectionHeading from "@/components/site/SectionHeading";
 import Reveal from "@/components/site/Reveal";
-import ScrollScrub from "@/components/site/ScrollScrub";
 import expertTeacher from "@/assets/expert-teacher.jpg";
 
 interface Feature {
@@ -97,21 +96,13 @@ const LearningExperience = () => {
             </figure>
           </Reveal>
 
-          <ScrollScrub
-            className="grid gap-4 sm:grid-cols-2"
-            y={68}
-            skew={4}
-            rotateX={10}
-            rotateY={3}
-            depth={12}
-            scale={0.975}
-            stagger={0.28}
-            parallax={2}
-            start="top 92%"
-            end="top 60%"
-          >
+          <div className="grid gap-4 sm:grid-cols-2">
             {features.map((feature, index) => (
-              <div key={feature.title} className="h-full">
+              <Reveal
+                key={feature.title}
+                delay={Math.min(index, 5) * 55}
+                className="h-full"
+              >
                 <article className="group relative flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-md">
                   <div className="flex items-center justify-between gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-primary transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
@@ -129,9 +120,9 @@ const LearningExperience = () => {
                     {feature.description}
                   </p>
                 </article>
-              </div>
+              </Reveal>
             ))}
-          </ScrollScrub>
+          </div>
         </div>
       </div>
     </section>

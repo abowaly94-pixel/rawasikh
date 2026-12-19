@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SectionHeading from "@/components/site/SectionHeading";
+import Reveal from "@/components/site/Reveal";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -138,19 +139,27 @@ const DigitalSolutionsPage = () => {
           aria-hidden
         />
         <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden />
-        <div className="shell relative z-10 py-8 lg:py-12">
+        <div className="shell relative z-10 py-10 lg:py-14">
           <div className="mx-auto max-w-3xl text-center">
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold-soft/70 px-4 py-1.5 text-xs font-bold text-gold-strong">
-              <Code2 className="h-3.5 w-3.5 text-gold" aria-hidden />
-              {t("digitalSolutionsPage.badge")}
-            </span>
-            <h1 className="mt-4 mb-4 text-balance text-3xl font-bold leading-[1.45] text-foreground md:text-5xl">
-              {t("digitalSolutionsPage.title1")}{" "}
-              <span className="text-primary">{t("digitalSolutionsPage.title2")}</span>
-            </h1>
-            <p className="mx-auto max-w-2xl text-base font-medium leading-8 text-foreground/75 md:text-lg">
-              {t("digitalSolutionsPage.subtitle")}
-            </p>
+            <Reveal>
+              <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold-soft/70 px-4 py-1.5 text-xs font-bold text-gold-strong">
+                <Code2 className="h-3.5 w-3.5 text-gold" aria-hidden />
+                {t("digitalSolutionsPage.badge")}
+              </span>
+            </Reveal>
+            <Reveal delay={70}>
+              <h1 className="mt-4 text-balance text-3xl font-bold leading-[1.45] text-foreground md:text-5xl">
+                {t("digitalSolutionsPage.title1")}{" "}
+                <span className="text-primary">{t("digitalSolutionsPage.title2")}</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={140}>
+              <div className="rule-gold mx-auto" aria-hidden />
+              <p className="mx-auto mt-4 max-w-2xl text-base font-medium leading-8 text-foreground/75 md:text-lg">
+                {t("digitalSolutionsPage.subtitle")}
+              </p>
+            </Reveal>
+            <Reveal delay={210}>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Button asChild size="lg" className="gap-2 rounded-xl px-7">
                 <a href={buildWhatsappUrl()} target="_blank" rel="noopener noreferrer">
@@ -167,8 +176,10 @@ const DigitalSolutionsPage = () => {
                 {t("digitalSolutionsPage.heroSecondaryCta")}
               </Button>
             </div>
+            </Reveal>
 
             {Array.isArray(heroBadges) && heroBadges.length > 0 && (
+              <Reveal delay={280}>
               <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 border-t border-border/70 pt-6 text-[13px] font-medium text-muted-foreground">
                 {heroBadges.map((badge, index) => (
                   <li key={index} className="inline-flex items-center gap-2">
@@ -177,6 +188,7 @@ const DigitalSolutionsPage = () => {
                   </li>
                 ))}
               </ul>
+              </Reveal>
             )}
           </div>
         </div>
@@ -196,7 +208,8 @@ const DigitalSolutionsPage = () => {
               const Icon = serviceIcons[index] ?? Code2;
               const image = serviceImages[index];
               return (
-                <article key={index} className="surface-card group flex h-full flex-col overflow-hidden">
+                <Reveal key={index} delay={Math.min(index, 5) * 60} className="h-full">
+                <article className="surface-card group flex h-full flex-col overflow-hidden">
                   {image && (
                     <div className="relative aspect-[16/10] overflow-hidden bg-muted">
                       <img
@@ -256,6 +269,7 @@ const DigitalSolutionsPage = () => {
                     </Button>
                   </div>
                 </article>
+                </Reveal>
               );
             })}
           </div>
@@ -275,7 +289,8 @@ const DigitalSolutionsPage = () => {
             {processSteps.map((step, index) => {
               const Icon = processIcons[index] ?? Sparkles;
               return (
-                <article key={index} className="surface-card relative flex flex-col p-6">
+                <Reveal key={index} delay={Math.min(index, 3) * 70} className="h-full">
+                <article className="surface-card relative flex h-full flex-col p-6">
                   <div className="flex items-center justify-between gap-3">
                     <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-soft text-primary">
                       <Icon className="h-5 w-5" aria-hidden />
@@ -287,6 +302,7 @@ const DigitalSolutionsPage = () => {
                   <h3 className="mt-4 text-[16px] font-bold text-foreground">{step.title}</h3>
                   <p className="mt-2 text-[13.5px] leading-7 text-muted-foreground">{step.description}</p>
                 </article>
+                </Reveal>
               );
             })}
           </div>
@@ -301,13 +317,15 @@ const DigitalSolutionsPage = () => {
             {strengths.map((strength, index) => {
               const Icon = strengthIcons[index] ?? ShieldCheck;
               return (
-                <article key={index} className="surface-card p-6 text-center">
+                <Reveal key={index} delay={Math.min(index, 3) * 60} className="h-full">
+                <article className="surface-card h-full p-6 text-center">
                   <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
                     <Icon className="h-6 w-6" aria-hidden />
                   </span>
                   <h3 className="mt-4 font-bold text-foreground">{strength.title}</h3>
                   <p className="mt-2 text-[13.5px] leading-8 text-muted-foreground">{strength.description}</p>
                 </article>
+                </Reveal>
               );
             })}
           </div>
@@ -324,6 +342,7 @@ const DigitalSolutionsPage = () => {
               description={t("digitalSolutionsPage.formSectionSubtitle")}
               className="mb-8"
             />
+            <Reveal delay={80}>
             <Card className="p-6 md:p-8">
               <form onSubmit={handleFormSubmit} className="space-y-5">
                 <div className="space-y-2">
@@ -381,6 +400,7 @@ const DigitalSolutionsPage = () => {
                 </Button>
               </form>
             </Card>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -390,6 +410,7 @@ const DigitalSolutionsPage = () => {
         <div className="shell">
           <div className="mx-auto max-w-3xl">
             <SectionHeading align="center" title={t("digitalSolutionsPage.faqSectionTitle")} className="mb-8" />
+            <Reveal delay={80}>
             <Accordion type="single" collapsible className="space-y-3">
               {faq.map((item, index) => (
                 <AccordionItem
@@ -402,6 +423,7 @@ const DigitalSolutionsPage = () => {
                 </AccordionItem>
               ))}
             </Accordion>
+            </Reveal>
             <Alert className="mt-8 border-primary/25 bg-primary/5">
               <Info className="h-5 w-5 text-primary" />
               <AlertTitle className="font-bold">{t("digitalSolutionsPage.disclaimerTitle")}</AlertTitle>
@@ -414,8 +436,9 @@ const DigitalSolutionsPage = () => {
       </section>
 
       {/* Final CTA */}
-      <section className="pb-12 md:pb-16">
+      <section className="bg-background pb-14 pt-14 md:pb-20 md:pt-20">
         <div className="shell">
+          <Reveal>
           <div className="panel-ink px-6 py-12 text-center shadow-xl sm:px-12">
             <div className="pattern-lattice-light pointer-events-none absolute inset-0 opacity-[0.08]" aria-hidden />
             <div
@@ -439,6 +462,7 @@ const DigitalSolutionsPage = () => {
               </Button>
             </div>
           </div>
+          </Reveal>
         </div>
       </section>
 

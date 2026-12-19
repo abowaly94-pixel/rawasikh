@@ -11,6 +11,7 @@ import CourseTranslation from "@/components/course/CourseTranslation";
 import CourseCard from "@/components/site/CourseCard";
 import SearchField from "@/components/site/SearchField";
 import Reveal from "@/components/site/Reveal";
+import CtaBand from "@/components/site/CtaBand";
 import SEO from "@/components/SEO";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -196,7 +197,7 @@ const CoursesPage = () => {
           />
           <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden />
 
-          <div className="shell relative py-6 lg:py-8">
+          <div className="shell relative py-10 lg:py-14">
             <nav className="mb-3 flex items-center gap-2 text-[12.5px] text-muted-foreground" aria-label="مسار التنقل">
               <Link to="/" className="transition-colors hover:text-primary">
                 {t("nav.home")}
@@ -205,8 +206,9 @@ const CoursesPage = () => {
               <span className="font-medium text-foreground">{t("nav.courses")}</span>
             </nav>
 
+            <Reveal>
             <div className="max-w-3xl">
-              <h1 className="text-[28px] font-bold leading-[1.4] text-foreground sm:text-[36px] lg:text-[42px]">
+              <h1 className="text-balance text-3xl font-bold leading-[1.45] text-foreground md:text-5xl">
                 {categoryName ? (
                   <>
                     {t("nav.courses")}
@@ -219,12 +221,14 @@ const CoursesPage = () => {
                 )}
               </h1>
               <div className="rule-gold" aria-hidden />
-              <p className="mt-2 max-w-2xl text-[14px] leading-8 text-muted-foreground sm:text-[15px]">
+              <p className="mx-auto mt-4 max-w-2xl text-base font-medium leading-8 text-foreground/70 md:text-lg">
                 {t("coursesPage.subtitle")}
               </p>
             </div>
+            </Reveal>
 
-            <div className="mt-3 max-w-xl">
+            <Reveal delay={110}>
+            <div className="mt-5 max-w-xl">
               <SearchField
                 value={searchQuery}
                 onChange={setSearchQuery}
@@ -233,6 +237,7 @@ const CoursesPage = () => {
                 size="lg"
               />
             </div>
+            </Reveal>
           </div>
         </section>
 
@@ -578,6 +583,8 @@ const CoursesPage = () => {
             </div>
           </div>
         </section>
+
+        <CtaBand />
       </main>
 
       <Footer />

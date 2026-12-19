@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SEO from "@/components/SEO";
+import Reveal from "@/components/site/Reveal";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -178,14 +179,15 @@ const EvaluationCategoryPage = () => {
             <Skeleton className="h-6 w-96" />
           </div>
         ) : category ? (
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-foreground mb-4">{category.name}</h1>
+          <Reveal className="mb-8">
+            <h1 className="mb-4 text-balance text-3xl font-bold leading-[1.45] text-foreground md:text-5xl">{category.name}</h1>
+            <div className="rule-gold" aria-hidden />
             {category.description && (
-              <p className="text-xl text-muted-foreground max-w-2xl">
+              <p className="mt-4 max-w-2xl text-base font-medium leading-8 text-foreground/70 md:text-lg">
                 {category.description}
               </p>
             )}
-          </div>
+          </Reveal>
         ) : (
           <Card className="text-center py-16 mb-8">
             <CardContent>
@@ -228,8 +230,9 @@ const EvaluationCategoryPage = () => {
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {exams.map((exam) => (
-              <Card key={exam.id} className="hover:shadow-lg transition-shadow">
+            {exams.map((exam, index) => (
+              <Reveal key={exam.id} delay={Math.min(index, 5) * 60} className="h-full">
+              <Card className="h-full flex flex-col hover:shadow-lg transition-shadow">
                 <CardHeader>
                   <div className="flex items-center justify-between mb-2">
                     <Badge variant="outline">
@@ -252,7 +255,7 @@ const EvaluationCategoryPage = () => {
                     </CardDescription>
                   )}
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="mt-auto space-y-4">
                   <div className="flex items-center justify-between text-sm text-muted-foreground">
                     <div className="flex items-center gap-1">
                       <ClipboardList className="h-4 w-4" />
@@ -280,6 +283,7 @@ const EvaluationCategoryPage = () => {
                   </Button>
                 </CardContent>
               </Card>
+              </Reveal>
             ))}
           </div>
         )}

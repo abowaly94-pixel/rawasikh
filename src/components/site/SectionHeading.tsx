@@ -26,6 +26,8 @@ const SectionHeading = ({
 }: SectionHeadingProps) => {
   const centered = align === "center";
   const dark = tone === "dark";
+  const wordStagger = 65;
+  const titleWordCount = title.trim().split(/\s+/).filter(Boolean).length;
 
   return (
     <Reveal>
@@ -43,14 +45,15 @@ const SectionHeading = ({
               dark ? "text-white" : "text-foreground",
             )}
           >
-            <SplitWords text={title} onView stagger={65} />
+            <SplitWords text={title} onView stagger={wordStagger} />
             {highlight && (
               <>
                 {" "}
                 <SplitWords
                   as="span"
                   onView
-                  stagger={65}
+                  stagger={wordStagger}
+                  delay={titleWordCount * wordStagger}
                   className={dark ? "text-gold" : "text-gradient-brand"}
                   text={highlight}
                 />

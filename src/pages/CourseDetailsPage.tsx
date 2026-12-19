@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { absoluteUrl, courseJsonLd } from "@/lib/seo";
 import SmartImage from "@/components/site/SmartImage";
+import Reveal from "@/components/site/Reveal";
 import { optimizedImage } from "@/lib/image";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/contexts/CartContext";
@@ -525,7 +526,7 @@ const CourseDetailsPage = () => {
           />
           <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden />
 
-          <div className="shell relative py-8 lg:py-12">
+          <div className="shell relative py-10 lg:py-14">
             <nav
               className="mb-6 flex flex-wrap items-center gap-2 text-[12.5px] text-muted-foreground"
               aria-label="مسار التنقل"
@@ -544,6 +545,7 @@ const CourseDetailsPage = () => {
             <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
               {/* Course Info */}
               <div className="lg:col-span-2">
+                <Reveal>
                 <div className="relative mb-6 overflow-hidden rounded-2xl border border-border bg-ink shadow-md">
                   {course.preview_video_url ? (
                     <VideoEmbed
@@ -576,7 +578,9 @@ const CourseDetailsPage = () => {
                     </span>
                   )}
                 </div>
+                </Reveal>
 
+                <Reveal delay={80}>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                   <h1 className="order-2 flex-1 text-[26px] font-bold leading-[1.45] text-foreground sm:order-1 sm:text-[32px] lg:text-[36px]">
                     {courseTitle}
@@ -613,10 +617,12 @@ const CourseDetailsPage = () => {
                     {course.instructor_name?.trim() || t("courseDetails.instructorSpecialist")}
                   </span>
                 </div>
+                </Reveal>
               </div>
 
               {/* Purchase Card */}
               <div className="lg:col-span-1">
+                <Reveal variant="right" delay={120}>
                 <div className="sticky top-28 overflow-hidden rounded-2xl border border-border bg-card shadow-md">
                   <div className="h-1 w-full bg-gradient-to-l from-gold via-gold/50 to-transparent" aria-hidden />
                   {course.has_levels ? (
@@ -863,6 +869,7 @@ const CourseDetailsPage = () => {
                     </>
                   )}
                 </div>
+                </Reveal>
               </div>
             </div>
           </div>

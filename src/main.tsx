@@ -11,7 +11,7 @@ import { applyCachedOverrides, loadAndApplyOverrides } from "./lib/i18nOverrides
 applyCachedOverrides();
 loadAndApplyOverrides();
 
-// Arm the CSS reveal system only once JavaScript is running. Elements that
+// Arm the CSS entrance system only once JavaScript is running. Elements that
 // animate on scroll (see components/site/Reveal.tsx and SplitWords) stay fully
 // visible until this class lands, so there is never a flash of hidden content
 // when JS is disabled or still loading.

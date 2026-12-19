@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SectionHeading from "@/components/site/SectionHeading";
+import Reveal from "@/components/site/Reveal";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -122,16 +123,22 @@ const AcademicServicesPage = () => {
           aria-hidden
         />
         <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden />
-        <div className="shell relative z-10 py-6 lg:py-8">
+        <div className="shell relative z-10 py-10 lg:py-14">
           <div className="mx-auto max-w-2xl text-center">
-            <h1 className="mb-4 text-balance text-3xl font-bold leading-[3] text-foreground [word-spacing:0.15em] md:text-5xl">
-              {t("academicServicesPage.title1")}
-              {" "}
-              <span className="text-primary">{t("academicServicesPage.title2")}</span>
-            </h1>
-            <p className="mx-auto max-w-xl text-base font-medium leading-[3] text-foreground/70 [word-spacing:0.12em] md:text-lg">
-              {t("academicServicesPage.subtitle")}
-            </p>
+            <Reveal>
+              <h1 className="text-balance text-3xl font-bold leading-[1.45] text-foreground md:text-5xl">
+                {t("academicServicesPage.title1")}
+                {" "}
+                <span className="text-primary">{t("academicServicesPage.title2")}</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={90}>
+              <div className="rule-gold mx-auto" aria-hidden />
+              <p className="mx-auto mt-4 max-w-xl text-base font-medium leading-8 text-foreground/70 md:text-lg">
+                {t("academicServicesPage.subtitle")}
+              </p>
+            </Reveal>
+            <Reveal delay={160}>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <Button asChild size="lg" className="gap-2 rounded-xl px-7">
                 <a href={buildWhatsappUrl()} target="_blank" rel="noopener noreferrer">
@@ -148,6 +155,7 @@ const AcademicServicesPage = () => {
                 {t("academicServicesPage.heroSecondaryCta")}
               </Button>
             </div>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -166,7 +174,8 @@ const AcademicServicesPage = () => {
               const Icon = serviceIcons[index] ?? FileText;
               const image = serviceImages[index];
               return (
-                <article key={index} className="surface-card group flex h-full flex-col overflow-hidden">
+                <Reveal key={index} delay={Math.min(index, 5) * 60} className="h-full">
+                <article className="surface-card group flex h-full flex-col overflow-hidden">
                   {image && (
                     <div className="relative aspect-[3/2] overflow-hidden">
                       <img
@@ -199,6 +208,7 @@ const AcademicServicesPage = () => {
                     </Button>
                   </div>
                 </article>
+                </Reveal>
               );
             })}
           </div>
@@ -213,13 +223,15 @@ const AcademicServicesPage = () => {
             {strengths.map((strength, index) => {
               const Icon = strengthIcons[index] ?? ShieldCheck;
               return (
-                <article key={index} className="surface-card p-6 text-center">
+                <Reveal key={index} delay={Math.min(index, 3) * 60} className="h-full">
+                <article className="surface-card h-full p-6 text-center">
                   <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-primary">
                     <Icon className="h-6 w-6" aria-hidden />
                   </span>
                   <h3 className="mt-4 font-bold text-foreground">{strength.title}</h3>
                   <p className="mt-2 text-[13.5px] leading-8 text-muted-foreground">{strength.description}</p>
                 </article>
+                </Reveal>
               );
             })}
           </div>
@@ -236,6 +248,7 @@ const AcademicServicesPage = () => {
               description={t("academicServicesPage.formSectionSubtitle")}
               className="mb-8"
             />
+            <Reveal delay={80}>
             <Card className="p-6 md:p-8">
               <form onSubmit={handleFormSubmit} className="space-y-5">
                 <div className="space-y-2">
@@ -293,6 +306,7 @@ const AcademicServicesPage = () => {
                 </Button>
               </form>
             </Card>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -302,6 +316,7 @@ const AcademicServicesPage = () => {
         <div className="shell">
           <div className="mx-auto max-w-3xl">
             <SectionHeading align="center" title={t("academicServicesPage.faqSectionTitle")} className="mb-8" />
+            <Reveal delay={80}>
             <Accordion type="single" collapsible className="space-y-3">
               {faq.map((item, index) => (
                 <AccordionItem
@@ -314,6 +329,7 @@ const AcademicServicesPage = () => {
                 </AccordionItem>
               ))}
             </Accordion>
+            </Reveal>
             <Alert className="mt-8 border-primary/25 bg-primary/5">
               <Info className="h-5 w-5 text-primary" />
               <AlertTitle className="font-bold">{t("academicServicesPage.disclaimerTitle")}</AlertTitle>
@@ -326,8 +342,9 @@ const AcademicServicesPage = () => {
       </section>
 
       {/* Final CTA */}
-      <section className="pb-12 md:pb-16">
+      <section className="bg-background pb-14 pt-14 md:pb-20 md:pt-20">
         <div className="shell">
+          <Reveal>
           <div className="panel-ink px-6 py-12 text-center shadow-xl sm:px-12">
             <div className="pattern-lattice-light pointer-events-none absolute inset-0 opacity-[0.08]" aria-hidden />
             <div
@@ -351,6 +368,7 @@ const AcademicServicesPage = () => {
               </Button>
             </div>
           </div>
+          </Reveal>
         </div>
       </section>
 

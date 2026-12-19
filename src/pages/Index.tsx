@@ -40,8 +40,8 @@ import SmartImage from "@/components/site/SmartImage";
 import SearchField from "@/components/site/SearchField";
 import ImpactSection from "@/components/site/ImpactSection";
 import LearningExperience from "@/components/site/LearningExperience";
-import ScrollScrub from "@/components/site/ScrollScrub";
 import CtaBand from "@/components/site/CtaBand";
+import VideoPreview from "@/components/site/VideoPreview";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -276,7 +276,6 @@ const Index = () => {
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
   const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
-  const [videoStarted, setVideoStarted] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
   const heroVisualRef = useRef<HTMLDivElement>(null);
@@ -451,13 +450,6 @@ const Index = () => {
     },
   });
   const homeVideoUrl = homeVideoSetting || "https://www.youtube.com/embed/FrAx3-Sgqho";
-  const homeVideoId =
-    homeVideoUrl.match(
-      /(?:youtube\.com\/(?:embed\/|watch\?v=|shorts\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,
-    )?.[1] ?? null;
-  const homeVideoPoster = homeVideoId
-    ? `https://i.ytimg.com/vi/${homeVideoId}/sddefault.jpg`
-    : null;
 
   const { data: courses, isLoading: coursesLoading } = useQuery({
     queryKey: ["featured_courses"],
@@ -769,18 +761,8 @@ const Index = () => {
                   ))}
                 </div>
               ) : courses && courses.length > 0 ? (
-                <ScrollScrub
-                  className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-                  refreshKey={courses.length}
-                  y={78}
-                  skew={4}
-                  rotateX={12}
-                  rotateY={3}
-                  depth={16}
-                  scale={0.96}
-                  parallax={3}
-                >
-                  {courses.map((course) => {
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {courses.map((course, index) => {
                     const legacyTitle = getLocalizedCourseTitle(course, i18n.language, t);
                     const legacyDescription = getLocalizedCourseDescription(course, i18n.language, t);
                     const hasLegacyOverride = legacyTitle !== course.title;
@@ -809,7 +791,7 @@ const Index = () => {
                             ? legacyDescription
                             : autoDescription;
                           return (
-                            <div className="h-full">
+                            <Reveal delay={Math.min(index, 5) * 60} className="h-full">
                               <CourseCard
                                 href={`/courses/${course.id}`}
                                 title={courseTitle}
@@ -823,13 +805,13 @@ const Index = () => {
                                 detailsLabel={t("coursesPage.viewDetails")}
                                 isRtl={isRtl}
                               />
-                            </div>
+                            </Reveal>
                           );
                         }}
                       </CourseTranslation>
                     );
                   })}
-                </ScrollScrub>
+                </div>
               ) : (
                 <div className="rounded-2xl border border-dashed border-border py-14 text-center">
                   <BookOpen className="mx-auto mb-3 h-10 w-10 text-muted-foreground/40" aria-hidden />
@@ -859,19 +841,11 @@ const Index = () => {
               }
             />
 
-            <ScrollScrub
-              className="mt-8 grid gap-5 sm:grid-cols-2"
-              y={82}
-              skew={4}
-              rotateX={10}
-              rotateY={3}
-              depth={14}
-              scale={0.97}
-              parallax={2.5}
-            >
+            <div className="mt-8 grid gap-5 sm:grid-cols-2">
               {services.map((service, index) => (
-                <div
+                <Reveal
                   key={service.title}
+                  delay={Math.min(index, 4) * 70}
                   className={cn("h-full", service.featuredWide && "sm:col-span-2")}
                 >
                   <article
@@ -948,9 +922,9 @@ const Index = () => {
                       </div>
                     </div>
                   </article>
-                </div>
+                </Reveal>
               ))}
-            </ScrollScrub>
+            </div>
           </div>
         </section>
 
@@ -964,18 +938,9 @@ const Index = () => {
               align="center"
             />
 
-            <ScrollScrub
-              className="mx-auto mt-8 grid max-w-5xl gap-5 md:grid-cols-3"
-              y={74}
-              skew={4}
-              rotateX={9}
-              rotateY={3}
-              depth={12}
-              start="top 90%"
-              end="top 62%"
-            >
-              {assessmentCards.map((card) => (
-                <div key={card.title} className="h-full">
+            <div className="mx-auto mt-8 grid max-w-5xl gap-5 md:grid-cols-3">
+              {assessmentCards.map((card, index) => (
+                <Reveal key={card.title} delay={Math.min(index, 2) * 80} className="h-full">
                   <div className="surface-card group h-full overflow-hidden text-center">
                     <div className="relative aspect-[3/2] overflow-hidden">
                       <img
@@ -999,9 +964,9 @@ const Index = () => {
                       </p>
                     </div>
                   </div>
-                </div>
+                </Reveal>
               ))}
-            </ScrollScrub>
+            </div>
 
             <Reveal delay={200}>
               <div className="mt-9 text-center">
@@ -1027,57 +992,11 @@ const Index = () => {
                   aria-hidden
                 />
                 <div className="relative overflow-hidden rounded-3xl border border-border bg-ink shadow-lg">
-                  <div className="relative aspect-video">
-                    {homeVideoId && homeVideoPoster && !videoStarted ? (
-                      <button
-                        type="button"
-                        onClick={() => setVideoStarted(true)}
-                        aria-label={t("newsSection.watch")}
-                        className="group relative block h-full w-full cursor-pointer"
-                      >
-                        <img
-                          src={homeVideoPoster}
-                          alt=""
-                          loading="lazy"
-                          decoding="async"
-                          onError={(event) => {
-                            const img = event.currentTarget;
-                            if (!img.dataset.fallback) {
-                              img.dataset.fallback = "1";
-                              img.src = `https://i.ytimg.com/vi/${homeVideoId}/hqdefault.jpg`;
-                            }
-                          }}
-                          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
-                        />
-                        <span
-                          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/15 to-ink/10"
-                          aria-hidden
-                        />
-                        <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-primary shadow-xl ring-4 ring-white/25 transition-transform duration-300 group-hover:scale-110 sm:h-20 sm:w-20">
-                            <PlayCircle className="h-9 w-9 sm:h-11 sm:w-11" strokeWidth={1.5} aria-hidden />
-                          </span>
-                        </span>
-                        <span className="pointer-events-none absolute bottom-4 start-4 inline-flex items-center gap-1.5 rounded-full bg-ink/65 px-3 py-1.5 text-[11.5px] font-semibold text-white backdrop-blur">
-                          <PlayCircle className="h-3.5 w-3.5 text-gold" aria-hidden />
-                          {t("newsSection.watch")}
-                        </span>
-                      </button>
-                    ) : (
-                      <iframe
-                        src={
-                          homeVideoId && videoStarted
-                            ? `https://www.youtube.com/embed/${homeVideoId}?autoplay=1&rel=0`
-                            : homeVideoUrl
-                        }
-                        title="Rawasikh Introduction"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        className="h-full w-full"
-                        loading={videoStarted ? "eager" : "lazy"}
-                      />
-                    )}
-                  </div>
+                  <VideoPreview
+                    url={homeVideoUrl}
+                    title="Rawasikh Introduction"
+                    watchLabel={t("newsSection.watch")}
+                  />
                 </div>
               </div>
             </Reveal>

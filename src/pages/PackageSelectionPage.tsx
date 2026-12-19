@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
+import Reveal from "@/components/site/Reveal";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -216,13 +217,16 @@ const PackageSelectionPage = () => {
   return (
     <div className="min-h-screen bg-background py-8 px-4" dir="rtl">
       <div className="max-w-4xl mx-auto">
+        <Reveal>
         <div className="text-center mb-8">
           <Package className="h-12 w-12 text-primary mx-auto mb-4" />
-          <h1 className="text-3xl font-bold">اختر باقتك</h1>
-          <p className="text-muted-foreground mt-2">
+          <h1 className="text-balance text-3xl font-bold leading-[1.45] md:text-4xl">اختر باقتك</h1>
+          <div className="rule-gold mx-auto" aria-hidden />
+          <p className="text-muted-foreground mt-4">
             اختر الباقة المناسبة لك وأكمل عملية الدفع
           </p>
         </div>
+        </Reveal>
 
         {packages.length === 0 ? (
           <Card className="text-center p-8">
@@ -232,10 +236,10 @@ const PackageSelectionPage = () => {
           <>
             {/* Package Selection */}
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
-              {packages.map((pkg) => (
+              {packages.map((pkg, index) => (
+                <Reveal key={pkg.id} delay={Math.min(index, 4) * 70} className="h-full">
                 <Card
-                  key={pkg.id}
-                  className={`cursor-pointer transition-all ${
+                  className={`h-full cursor-pointer transition-all ${
                     selectedPackage?.id === pkg.id
                       ? "ring-2 ring-primary border-primary"
                       : "hover:border-primary/50"
@@ -262,11 +266,13 @@ const PackageSelectionPage = () => {
                     </p>
                   </CardContent>
                 </Card>
+                </Reveal>
               ))}
             </div>
 
             {/* Payment Section */}
             {selectedPackage && (
+              <Reveal delay={80}>
               <Card>
                 <CardHeader>
                   <CardTitle>إتمام عملية الدفع</CardTitle>
@@ -352,6 +358,7 @@ const PackageSelectionPage = () => {
                   </Button>
                 </CardContent>
               </Card>
+              </Reveal>
             )}
           </>
         )}

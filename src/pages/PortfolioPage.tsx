@@ -4,11 +4,13 @@ import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SEO from "@/components/SEO";
-import SmartImage from "@/components/site/SmartImage";
-import { Card, CardContent } from "@/components/ui/card";
+import Reveal from "@/components/site/Reveal";
+import CtaBand from "@/components/site/CtaBand";
+import SectionHeading from "@/components/site/SectionHeading";
 import { Briefcase } from "lucide-react";
 import { portfolioFallbackImage } from "@/lib/portfolioImages";
 import portfolioFallbackLibrary from "@/assets/blog-fallback-library.jpg";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const PortfolioPage = () => {
   const { t, i18n } = useTranslation();
@@ -37,70 +39,105 @@ const PortfolioPage = () => {
       />
       <Header />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-border/70 bg-paper">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-70"
-          style={{
-            background:
-              "radial-gradient(80% 90% at 90% 0%, hsl(var(--primary) / 0.10) 0%, transparent 60%), radial-gradient(60% 70% at 0% 100%, hsl(var(--gold) / 0.12) 0%, transparent 65%)",
-          }}
-          aria-hidden
-        />
-        <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden />
-        <div className="shell py-6 lg:py-8 relative z-10">
-          <div className="text-center max-w-2xl mx-auto">
-            <h1 className="text-balance text-3xl leading-[1.4] md:text-5xl font-bold text-foreground mb-4">
-              {t("portfolioSection.title")}
-              <span className="text-primary">{t("portfolioSection.titleHighlight")}</span>
-            </h1>
-            <p className="mx-auto max-w-xl text-base leading-8 text-foreground/70 font-medium md:text-lg">{t("portfolioSection.description")}</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Portfolio Grid */}
-      <section className="py-8 lg:py-12">
-        <div className="shell">
-          {isLoading ? (
-            <p className="text-muted-foreground text-center py-12">{t("portfolioSection.loading")}</p>
-          ) : !items || items.length === 0 ? (
-            <p className="text-muted-foreground text-center py-12">{t("portfolioSection.empty")}</p>
-          ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {items.map((item) => {
-                const image = item.image_url || portfolioFallbackImage(item.title) || portfolioFallbackLibrary;
-                return (
-                <Card key={item.id} className="h-full flex flex-col overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                  {image ? (
-                    <SmartImage
-                      src={image}
-                      alt={item.title}
-                      width={480}
-                      height={192}
-                      sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 92vw"
-                      quality={72}
-                      wrapperClassName="h-48 w-full"
-                    />
-                  ) : (
-                    <div className="w-full h-48 bg-gradient-to-br from-primary/20 via-primary/10 to-muted flex items-center justify-center">
-                      <Briefcase className="h-14 w-14 text-primary/40" />
-                    </div>
-                  )}
-                  <CardContent className="p-6 flex flex-col flex-1">
-                    <h3 className="text-lg font-bold text-foreground mb-1">{item.title}</h3>
-                    {item.client && (
-                      <p className="text-primary text-sm font-medium mb-3">{item.client}</p>
-                    )}
-                    <p className="text-muted-foreground text-sm leading-relaxed flex-1">{item.description}</p>
-                  </CardContent>
-                </Card>
-                );
-              })}
+      <main>
+        {/* Hero */}
+        <section className="relative overflow-hidden border-b border-border/70 bg-paper">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-70"
+            style={{
+              background:
+                "radial-gradient(80% 90% at 90% 0%, hsl(var(--primary) / 0.10) 0%, transparent 60%), radial-gradient(60% 70% at 0% 100%, hsl(var(--gold) / 0.12) 0%, transparent 65%)",
+            }}
+            aria-hidden
+          />
+          <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden />
+          <div className="shell relative z-10 py-10 lg:py-14">
+            <div className="mx-auto max-w-3xl text-center">
+              <Reveal>
+                <h1 className="text-balance text-3xl font-bold leading-[1.45] text-foreground md:text-5xl">
+                  {t("portfolioSection.title")}{" "}
+                  <span className="text-gradient-brand">{t("portfolioSection.titleHighlight")}</span>
+                </h1>
+              </Reveal>
+              <Reveal delay={90}>
+                <div className="rule-gold mx-auto" aria-hidden />
+                <p className="mx-auto mt-5 max-w-2xl text-base font-medium leading-8 text-foreground/70 md:text-lg">
+                  {t("portfolioSection.description")}
+                </p>
+              </Reveal>
             </div>
-          )}
-        </div>
-      </section>
+          </div>
+        </section>
+
+        {/* Portfolio Grid */}
+        <section className="section-y bg-background">
+          <div className="shell">
+            {isLoading ? (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {[1, 2, 3, 4, 5, 6].map((i) => (
+                  <Skeleton key={i} className="h-[360px] rounded-2xl" />
+                ))}
+              </div>
+            ) : !items || items.length === 0 ? (
+              <SectionHeading
+                align="center"
+                title={t("portfolioSection.title")}
+                highlight={t("portfolioSection.titleHighlight")}
+                description={t("portfolioSection.empty")}
+              />
+            ) : (
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {items.map((item, index) => {
+                  const image = item.image_url || portfolioFallbackImage(item.title) || portfolioFallbackLibrary;
+                  return (
+                    <Reveal key={item.id} delay={Math.min(index, 4) * 60} className="h-full">
+                      <article className="surface-card group flex h-full flex-col overflow-hidden" data-cursor="link">
+                        <div className="relative aspect-[16/10] overflow-hidden">
+                          {image ? (
+                            <>
+                              <img
+                                src={image}
+                                alt={item.title}
+                                loading="lazy"
+                                decoding="async"
+                                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                              />
+                              <div
+                                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-black/15"
+                                aria-hidden
+                              />
+                            </>
+                          ) : (
+                            <div className="flex h-full w-full items-center justify-center bg-brand-soft">
+                              <Briefcase className="h-10 w-10 text-primary/35" aria-hidden />
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex flex-1 flex-col p-6">
+                          <h3 className="text-[15.5px] font-bold leading-7 text-foreground">
+                            {item.title}
+                          </h3>
+                          {item.client && (
+                            <p className="mt-1 text-[12px] font-semibold text-gold">{item.client}</p>
+                          )}
+                          {item.description && (
+                            <p className="mt-3 flex-1 text-[13px] leading-7 text-muted-foreground">
+                              {item.description}
+                            </p>
+                          )}
+                        </div>
+                      </article>
+                    </Reveal>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </section>
+
+        <CtaBand />
+      </main>
 
       <Footer />
     </div>

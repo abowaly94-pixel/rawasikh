@@ -5,6 +5,8 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SEO from "@/components/SEO";
 import SmartImage from "@/components/site/SmartImage";
+import Reveal from "@/components/site/Reveal";
+import CtaBand from "@/components/site/CtaBand";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -114,12 +116,17 @@ const BlogPage = () => {
           aria-hidden
         />
         <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden />
-        <div className="shell relative z-10 py-6 lg:py-8">
-          <div className="mx-auto max-w-2xl text-center animate-fade-in">
-            <h1 className="text-balance text-3xl leading-[1.4] md:text-5xl font-bold text-foreground mb-4">
-              {t("blogPage.title1")} <span className="text-primary">{t("blogPage.title2")}</span>
-            </h1>
-            <p className="mx-auto max-w-xl text-base leading-8 text-foreground/70 font-medium md:text-lg">{t("blogPage.subtitle")}</p>
+        <div className="shell relative z-10 py-10 lg:py-14">
+          <div className="mx-auto max-w-2xl text-center">
+            <Reveal>
+              <h1 className="text-balance text-3xl leading-[1.4] md:text-5xl font-bold text-foreground mb-3">
+                {t("blogPage.title1")} <span className="text-primary">{t("blogPage.title2")}</span>
+              </h1>
+            </Reveal>
+            <Reveal delay={100}>
+              <div className="rule-gold mx-auto" aria-hidden />
+              <p className="mx-auto mt-4 max-w-xl text-base leading-8 text-foreground/70 font-medium md:text-lg">{t("blogPage.subtitle")}</p>
+            </Reveal>
           </div>
         </div>
       </section>
@@ -168,7 +175,7 @@ const BlogPage = () => {
         </section>
       )}
 
-      <section className="py-8 lg:py-12">
+      <section className="section-y">
         <div className="shell">
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -181,14 +188,13 @@ const BlogPage = () => {
                 const fallbackImageSrc = getBlogImageFallback(post);
 
                 return (
+                <Reveal key={post.id} delay={Math.min(index, 5) * 60} className="h-full">
                 <Card
-                  key={post.id}
                   onClick={() => navigate(`/blog/${post.id}`)}
                   role="link"
                   tabIndex={0}
                   onKeyDown={(e) => { if (e.key === "Enter") navigate(`/blog/${post.id}`); }}
-                  className="group overflow-hidden border-0 shadow-md hover:shadow-xl transition-all duration-500 hover:-translate-y-2 animate-fade-in cursor-pointer"
-                  style={{ animationDelay: `${0.15 * (index + 1)}s`, animationFillMode: "both" }}
+                  className="h-full flex flex-col group overflow-hidden border-0 shadow-md hover:shadow-xl transition-all duration-500 hover:-translate-y-2 cursor-pointer"
                 >
 
                   <div className="relative aspect-video w-full bg-gradient-to-br from-primary/10 to-primary/5 flex items-center justify-center group-hover:from-primary/15 group-hover:to-primary/10 transition-all duration-500 overflow-hidden">
@@ -208,7 +214,7 @@ const BlogPage = () => {
                       <Newspaper className="h-16 w-16 text-primary/40 group-hover:scale-110 transition-transform duration-500" />
                     )}
                   </div>
-                  <CardContent className="p-6">
+                  <CardContent className="p-6 flex-1">
                     <div className="flex items-center justify-between mb-4">
                       {getCategoryName(post) && (
                         <Badge variant="outline" className="text-xs border-primary/25 bg-primary/5 text-primary">
@@ -262,11 +268,12 @@ const BlogPage = () => {
                     </div>
                   </CardContent>
                 </Card>
+                </Reveal>
                 );
               })}
             </div>
           ) : (
-            <div className="text-center py-16 animate-fade-in">
+            <div className="text-center py-16">
               <Newspaper className="h-16 w-16 text-muted-foreground/30 mx-auto mb-4" />
               <p className="text-muted-foreground text-lg">
                 {activeCategory ? t("blogPage.noResultsCategory") : t("blogPage.noResults")}
@@ -276,6 +283,7 @@ const BlogPage = () => {
         </div>
       </section>
 
+      <CtaBand />
       <Footer />
     </div>
   );

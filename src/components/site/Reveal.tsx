@@ -23,10 +23,16 @@ interface RevealProps {
  * Reveals content once it scrolls into view. The IntersectionObserver lives in
  * a shared hook so every section uses the same small, consistent motion.
  *
- * Motion uses the modern `translate` / `scale` properties rather than
- * `transform`, so a reveal never fights an element's own transform (hover
- * lifts, GSAP, parallax) and the compositor can keep both on separate layers.
- * Reduced-motion visitors see the final state immediately.
+ * The entrance itself is a CSS animation rather than a per-frame JavaScript
+ * tween. Simple opacity/translate/scale entrances can then stay on the browser
+ * compositor, so they keep moving smoothly while the main thread is busy with
+ * route chunks, translations, fonts or image decoding. The tween engine is
+ * still used for the homepage's multi-part hero choreography, counters and
+ * rings, where a shared timeline is genuinely useful.
+ *
+ * Reduced-motion visitors see the final state immediately. Content is only
+ * hidden after `html.reveal-ready` is set by main.tsx, so a CSS-only render or
+ * a failed module bundle never leaves the page blank.
  */
 const Reveal = ({ children, delay = 0, variant = "up", className }: RevealProps) => {
   const { ref, inView } = useInView<HTMLDivElement>();
@@ -39,7 +45,7 @@ const Reveal = ({ children, delay = 0, variant = "up", className }: RevealProps)
       className={cn("reveal", className)}
       data-reveal={shown ? "in" : "out"}
       data-variant={variant}
-      style={delay && !reducedMotion ? { transitionDelay: `${delay}ms` } : undefined}
+      style={delay && !reducedMotion ? { animationDelay: `${delay}ms` } : undefined}
     >
       {children}
     </div>

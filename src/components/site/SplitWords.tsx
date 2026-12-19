@@ -1,5 +1,3 @@
-import { useEffect, useRef } from "react";
-
 import { cn } from "@/lib/utils";
 import { useInView } from "@/hooks/useInView";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -12,21 +10,28 @@ interface SplitWordsProps {
   className?: string;
   /** Milliseconds between the start of each word. */
   stagger?: number;
+  /** Milliseconds to wait before the first word starts (chains multiple runs). */
+  delay?: number;
   /** Start the cascade when the element scrolls into view instead of on mount. */
   onView?: boolean;
 }
 
 /**
- * Reference-inspired typographic reveal: a headline rises in word by word,
- * each word masked and lifted with a slight tilt, so the line reads as a
- * crafted entrance rather than a plain fade.
+ * Reference-inspired typographic reveal: a headline rises in word by word, each
+ * word easing up with a soft fade so the line reads as a crafted entrance
+ * rather than a plain fade.
+ *
+ * Words are never masked or clipped: the previous overflow-hidden rise sliced
+ * Arabic letters and dots while the heading scrolled into view. The cascade is
+ * a CSS animation with one delay per word, keeping every word on the compositor
+ * instead of asking JavaScript to write a transform for each word on every
+ * frame.
  *
  * Accessibility and no-JS safety:
  * - The full sentence stays in the DOM as real text (one span per word), so
  *   screen readers and crawlers read it normally.
- * - Words are visible by default; the animation only runs once the
- *   `reveal-ready` class confirms JavaScript is active, avoiding a flash of
- *   hidden text.
+ * - Words are visible by default; they are only hidden after `reveal-ready`
+ *   confirms JavaScript is active and the cascade is waiting for the viewport.
  * - Reduced-motion visitors see the final state immediately.
  */
 const SplitWords = ({
@@ -34,27 +39,24 @@ const SplitWords = ({
   as: Tag = "span",
   className,
   stagger = 70,
+  delay = 0,
   onView = false,
 }: SplitWordsProps) => {
   const reducedMotion = usePrefersReducedMotion();
   const { ref, inView } = useInView<HTMLElement>({ threshold: 0.2 });
-  const playedRef = useRef(false);
-
-  useEffect(() => {
-    if (!onView) return;
-    // Once the words have entered, keep them settled.
-    if (inView) playedRef.current = true;
-  }, [inView, onView]);
-
-  const play = !onView || (reducedMotion ? true : inView || playedRef.current);
 
   const words = text.split(/\s+/).filter(Boolean);
+  const play = !onView || reducedMotion || inView;
 
   return (
     <Tag
       ref={onView ? (ref as React.Ref<HTMLHeadingElement>) : undefined}
       className={cn("split-words", play && "split-words--play", className)}
-      style={{ ["--word-stagger" as string]: `${stagger}ms` }}
+      data-play={play ? "true" : "false"}
+      style={{
+        ["--word-stagger" as string]: `${stagger}ms`,
+        ["--word-delay" as string]: `${delay}ms`,
+      }}
     >
       {words.map((word, index) => (
         <span key={`${word}-${index}`} className="split-words__word">

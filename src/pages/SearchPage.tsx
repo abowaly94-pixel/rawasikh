@@ -28,6 +28,7 @@ import Footer from "@/components/layout/Footer";
 import SEO from "@/components/SEO";
 import SearchField from "@/components/site/SearchField";
 import SmartImage from "@/components/site/SmartImage";
+import Reveal from "@/components/site/Reveal";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { supabase } from "@/integrations/supabase/client";
@@ -268,6 +269,7 @@ const ResultSection = ({
   count: number;
   children: ReactNode;
 }) => (
+  <Reveal>
   <section className="mb-10 last:mb-0">
     <div className="mb-4 flex items-center gap-3">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -280,6 +282,7 @@ const ResultSection = ({
     </div>
     <div className="space-y-3">{children}</div>
   </section>
+  </Reveal>
 );
 
 const ResultLink = ({
@@ -703,7 +706,7 @@ const SearchPage = () => {
           />
           <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.04]" aria-hidden />
 
-          <div className="shell relative z-10 py-8 lg:py-10">
+          <div className="shell relative z-10 py-10 lg:py-14">
             <nav
               className="mb-3 flex items-center gap-2 text-[12.5px] text-muted-foreground"
               aria-label="مسار التنقل"
@@ -716,18 +719,23 @@ const SearchPage = () => {
             </nav>
 
             <div className="mx-auto max-w-3xl text-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-[11.5px] font-semibold text-primary">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden />
-                {t("searchPage.badge")}
-              </span>
-              <h1 className="mt-3 text-balance text-[28px] font-bold leading-[1.35] text-foreground sm:text-[36px] lg:text-[42px]">
-                {t("searchPage.title")}
-              </h1>
-              <span className="rule-gold mx-auto" aria-hidden />
-              <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-8 text-muted-foreground sm:text-[15px]">
-                {t("searchPage.subtitle")}
-              </p>
+              <Reveal>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/15 bg-primary/5 px-3 py-1 text-[11.5px] font-semibold text-primary">
+                  <Sparkles className="h-3.5 w-3.5" aria-hidden />
+                  {t("searchPage.badge")}
+                </span>
+              </Reveal>
+              <Reveal delay={70}>
+                <h1 className="mt-3 text-balance text-[28px] font-bold leading-[1.35] text-foreground sm:text-[36px] lg:text-[42px]">
+                  {t("searchPage.title")}
+                </h1>
+                <span className="rule-gold mx-auto" aria-hidden />
+                <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-8 text-muted-foreground sm:text-[15px]">
+                  {t("searchPage.subtitle")}
+                </p>
+              </Reveal>
 
+              <Reveal delay={140}>
               <div className="mx-auto mt-5 max-w-2xl text-start">
                 <SearchField
                   value={input}
@@ -748,15 +756,17 @@ const SearchPage = () => {
                   </p>
                 )}
               </div>
+              </Reveal>
             </div>
           </div>
         </section>
 
         {/* ---- Results / start state ---- */}
-        <section className="py-8 lg:py-12">
+        <section className="section-y">
           <div className="shell">
             {query.length < 2 ? (
               <div>
+                <Reveal>
                 <div className="mx-auto max-w-2xl text-center">
                   <h2 className="text-2xl font-bold text-foreground">
                     {t("searchPage.startTitle")}
@@ -765,11 +775,12 @@ const SearchPage = () => {
                     {query.length === 1 ? t("searchPage.typeMore") : t("searchPage.startDesc")}
                   </p>
                 </div>
+                </Reveal>
 
                 <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  {browseLinks.map((item) => (
+                  {browseLinks.map((item, index) => (
+                    <Reveal key={item.to} delay={Math.min(index, 3) * 70} className="h-full">
                     <Link
-                      key={item.to}
                       to={item.to}
                       className="group flex h-full flex-col rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg"
                     >
@@ -787,6 +798,7 @@ const SearchPage = () => {
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
                       </span>
                     </Link>
+                    </Reveal>
                   ))}
                 </div>
               </div>

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import Reveal from "@/components/site/Reveal";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -339,6 +340,7 @@ const Auth = () => {
       <div className="pointer-events-none absolute right-[24%] bottom-[32%] h-1.5 w-1.5 rotate-45 bg-gold/50" aria-hidden />
 
       <div className="relative z-10 w-full max-w-md space-y-5">
+        <Reveal variant="scale">
         <Card className="auth-card overflow-hidden shadow-2xl shadow-black/30">
           <div className="h-1 bg-gradient-to-r from-primary via-gold to-primary" aria-hidden />
           <CardHeader className="text-center">
@@ -653,6 +655,8 @@ const Auth = () => {
             </Tabs>
           </CardContent>
         </Card>
+        </Reveal>
+        <Reveal delay={150}>
         <div className="text-center">
           <div className="mx-auto mb-3 h-px w-24 bg-white/15" aria-hidden />
           <p className="text-[12px] leading-6 text-white/50">
@@ -669,6 +673,7 @@ const Auth = () => {
             </a>
           </div>
         </div>
+        </Reveal>
       </div>
     </div>
   );

@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { absoluteUrl, DEFAULT_IMAGE } from "@/lib/seo";
+import Reveal from "@/components/site/Reveal";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowRight, Calendar, Clock, Eye } from "lucide-react";
@@ -191,8 +192,9 @@ const BlogPostPage = () => {
             <Skeleton className="h-[400px] w-full" />
           </div>
         ) : post ? (
-          <article className="animate-fade-in">
+          <article>
             {/* Meta */}
+            <Reveal>
             <div className="flex items-center gap-3 mb-4 flex-wrap">
               {category && (
                 <Badge
@@ -215,20 +217,23 @@ const BlogPostPage = () => {
                   {post.read_time}
                 </span>
               )}
-
             </div>
+            </Reveal>
 
             {/* Title */}
             {translating ? (
               <Skeleton className="h-10 w-3/4 mb-6" />
             ) : (
+              <Reveal delay={70}>
               <h1 className="text-3xl md:text-4xl font-bold text-foreground mb-6 leading-[1.4]" data-no-auto-translate>
                 {tTitle}
               </h1>
+              </Reveal>
             )}
 
             {/* Featured image */}
             {imageSrc && (
+              <Reveal delay={130}>
               <img
                 src={imageSrc}
                 alt={post.title}
@@ -244,6 +249,7 @@ const BlogPostPage = () => {
                   target.style.display = "none";
                 }}
               />
+              </Reveal>
             )}
 
             {/* Actions: Like + Share + Views */}
@@ -297,6 +303,7 @@ const BlogPostPage = () => {
 
             {/* Author info */}
             {post.author_name && (
+              <Reveal>
               <div className="flex items-start gap-4 p-5 bg-muted/40 rounded-xl my-8 border border-border">
                 {post.author_avatar_url ? (
                   <img
@@ -317,6 +324,7 @@ const BlogPostPage = () => {
                   )}
                 </div>
               </div>
+              </Reveal>
             )}
 
             {/* Comments */}

@@ -30,6 +30,7 @@ import Reveal from "@/components/site/Reveal";
 import StatsGrid from "@/components/site/StatsGrid";
 import MetricRing from "@/components/site/MetricRing";
 import CtaBand from "@/components/site/CtaBand";
+import VideoPreview from "@/components/site/VideoPreview";
 import { Button } from "@/components/ui/button";
 import { usePlatformCounts } from "@/hooks/usePlatformCounts";
 import individualLearning from "@/assets/individual-learning.jpg";
@@ -205,10 +206,10 @@ const AboutPage = () => {
 
         {/* ================= STATS ================= */}
         <section className="border-b border-border/70 bg-paper">
-          <div className="shell grid items-center gap-8 py-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-12">
+          <div className="shell grid items-center gap-8 py-14 md:py-20 lg:grid-cols-[0.82fr_1.18fr] lg:gap-12">
             <Reveal>
               <div>
-                <p className="font-display text-[19px] font-bold leading-8 text-foreground">
+                <p className="font-display text-[19px] font-bold leading-8 text-foreground lg:text-[22px]">
                   {t("impact.title")}{" "}
                   <span className="text-gradient-brand">{t("impact.titleHighlight")}</span>
                 </p>
@@ -217,7 +218,7 @@ const AboutPage = () => {
             </Reveal>
 
             <div>
-              <StatsGrid stats={stats} loading={countsLoading} />
+              <StatsGrid stats={stats} loading={countsLoading} variant="overlay" />
             </div>
           </div>
         </section>
@@ -441,16 +442,11 @@ const AboutPage = () => {
                   aria-hidden
                 />
                 <div className="relative overflow-hidden rounded-3xl border border-border bg-ink shadow-xl">
-                  <div className="aspect-video">
-                    <iframe
-                      src={aboutVideoUrl}
-                      title={t("aboutExtras.videoTitle")}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      className="h-full w-full"
-                      loading="lazy"
-                    />
-                  </div>
+                  <VideoPreview
+                    url={aboutVideoUrl}
+                    title={t("aboutExtras.videoTitle")}
+                    watchLabel={t("newsSection.watch")}
+                  />
                 </div>
                 <div
                   className="pointer-events-none absolute inset-3 rounded-[18px] border border-white/10"

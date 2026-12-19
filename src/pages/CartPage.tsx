@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import Reveal from "@/components/site/Reveal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +21,7 @@ const CartPage = () => {
       <div className="min-h-screen bg-background flex flex-col" dir={isRtl ? "rtl" : "ltr"}>
         <Header />
         <main className="flex-1 flex items-center justify-center py-14">
+          <Reveal variant="scale">
           <div className="text-center space-y-4">
             <ShoppingBag className="h-20 w-20 text-muted-foreground/40 mx-auto" />
             <h2 className="text-2xl font-bold text-foreground">{t("cartPage.empty")}</h2>
@@ -29,6 +31,7 @@ const CartPage = () => {
               {t("cartPage.browseStore")}
             </Button>
           </div>
+          </Reveal>
         </main>
         <Footer />
       </div>
@@ -38,18 +41,22 @@ const CartPage = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col" dir={isRtl ? "rtl" : "ltr"}>
       <Header />
-      <main className="flex-1 shell py-8">
+      <main className="flex-1 shell py-10 lg:py-14">
         <Button variant="ghost" onClick={() => navigate("/store")} className="mb-6">
           <ArrowRight className="h-4 w-4 ml-2" />
           {t("cartPage.continueShopping")}
         </Button>
 
-        <h1 className="text-3xl font-bold text-foreground mb-8">{t("cartPage.title")} ({totalItems})</h1>
+        <Reveal>
+          <h1 className="text-balance text-3xl font-bold leading-[1.45] text-foreground mb-3 md:text-5xl">{t("cartPage.title")} ({totalItems})</h1>
+          <div className="rule-gold" aria-hidden />
+        </Reveal>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="mt-8 grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-4">
-            {items.map((item) => (
-              <Card key={item.id} className="p-4">
+            {items.map((item, index) => (
+              <Reveal key={item.id} delay={Math.min(index, 5) * 50}>
+              <Card className="p-4">
                 <div className="flex gap-4">
                   <div className="w-24 h-24 rounded-lg overflow-hidden bg-muted flex-shrink-0 flex items-center justify-center">
                     {item.image_url ? (
@@ -92,10 +99,12 @@ const CartPage = () => {
                   </div>
                 </div>
               </Card>
+              </Reveal>
             ))}
           </div>
 
           <div>
+            <Reveal variant="right" delay={100}>
             <Card className="p-6 sticky top-24">
               <h3 className="text-lg font-bold text-foreground mb-4">{t("cartPage.summary")}</h3>
               <div className="space-y-3">
@@ -113,6 +122,7 @@ const CartPage = () => {
                 {t("cartPage.checkout")}
               </Button>
             </Card>
+            </Reveal>
           </div>
         </div>
       </main>

@@ -8,6 +8,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Lock, Home } from "lucide-react";
 import rawasikhLogo from "@/assets/rawasikh-logo.png";
+import Reveal from "@/components/site/Reveal";
 
 const ResetPassword = () => {
   const [password, setPassword] = useState("");
@@ -58,12 +59,40 @@ const ResetPassword = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: "#8592C7" }} dir="rtl">
-      <div className="w-full max-w-md space-y-4">
-        <Card>
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-ink p-4 py-10" dir="rtl">
+      <div className="pattern-lattice-light pointer-events-none absolute inset-0 opacity-[0.06]" aria-hidden />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          background:
+            "radial-gradient(80% 90% at 90% 0%, hsl(var(--primary) / 0.28) 0%, transparent 55%), radial-gradient(60% 70% at 0% 100%, hsl(var(--gold) / 0.16) 0%, transparent 60%)",
+        }}
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute -top-24 end-0 h-72 w-72 rounded-full blur-3xl"
+        style={{ background: "hsl(var(--primary) / 0.28)" }}
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute bottom-0 start-1/4 h-64 w-64 rounded-full blur-3xl"
+        style={{ background: "hsl(var(--gold) / 0.16)" }}
+        aria-hidden
+      />
+
+      <div className="relative z-10 w-full max-w-md space-y-5">
+        <Reveal variant="scale">
+        <Card className="auth-card overflow-hidden shadow-2xl shadow-black/30">
+          <div className="h-1 bg-gradient-to-r from-primary via-gold to-primary" aria-hidden />
           <CardHeader className="text-center">
-            <Link to="/" className="flex justify-center mb-2 mx-auto">
-              <img src={rawasikhLogo} alt="رواسخ" className="h-20 w-auto" />
+            <Link to="/" className="group relative z-10 mb-2 mx-auto flex w-full max-w-md items-center justify-center">
+              <span className="flex w-full items-center justify-center rounded-[15px] bg-white px-6 py-8 shadow-sm">
+                <img
+                  src={rawasikhLogo}
+                  alt="رواسخ"
+                  className="h-20 w-auto transition-transform group-hover:scale-105"
+                />
+              </span>
             </Link>
             <CardTitle className="text-2xl font-bold">إعادة تعيين كلمة المرور</CardTitle>
             <CardDescription>
@@ -71,6 +100,7 @@ const ResetPassword = () => {
                 ? "أدخل كلمة المرور الجديدة لحسابك."
                 : "جارٍ التحقق من رابط إعادة التعيين..."}
             </CardDescription>
+            <div className="rule-gold mx-auto" aria-hidden />
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -110,12 +140,15 @@ const ResetPassword = () => {
             </form>
           </CardContent>
         </Card>
+        </Reveal>
+        <Reveal delay={150}>
         <div className="text-center">
-          <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary transition-colors">
+          <Link to="/" className="inline-flex items-center gap-1 text-sm text-white/60 hover:text-gold transition-colors">
             <Home className="h-4 w-4" />
             العودة للرئيسية
           </Link>
         </div>
+        </Reveal>
       </div>
     </div>
   );

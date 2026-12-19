@@ -5,6 +5,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SEO from "@/components/SEO";
 import SmartImage from "@/components/site/SmartImage";
+import Reveal from "@/components/site/Reveal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -114,14 +115,15 @@ const ProductDetailsPage = () => {
       />
       <Header />
       <main className="flex-1">
-        <div className="shell py-8">
+        <div className="shell py-10 lg:py-14">
           <Button variant="ghost" onClick={() => navigate("/store")} className="mb-6">
             <ArrowRight className="h-4 w-4 ml-2" />
             العودة للمتجر
           </Button>
 
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="bg-muted rounded-xl overflow-hidden aspect-square flex items-center justify-center">
+          <div className="grid gap-8 md:grid-cols-2 md:gap-10">
+            <Reveal variant="left">
+            <div className="overflow-hidden rounded-3xl border border-border bg-muted shadow-sm aspect-square flex items-center justify-center">
               {product.image_url ? (
                 <SmartImage
                   src={product.image_url}
@@ -135,7 +137,9 @@ const ProductDetailsPage = () => {
                 <ImageIcon className="h-24 w-24 text-muted-foreground/40" />
               )}
             </div>
+            </Reveal>
 
+            <Reveal variant="right" delay={90}>
             <div className="space-y-6">
               <div>
                 {product.category && (
@@ -194,6 +198,7 @@ const ProductDetailsPage = () => {
                 <Badge variant="destructive" className="text-lg py-2 px-4">نفد من المخزون</Badge>
               )}
             </div>
+            </Reveal>
           </div>
         </div>
       </main>

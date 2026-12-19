@@ -7,6 +7,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/contexts/CartContext";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import Reveal from "@/components/site/Reveal";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -541,16 +542,20 @@ const CheckoutPage = () => {
   return (
     <div className="min-h-screen bg-background flex flex-col">
       <Header />
-      <main className="flex-1 shell py-8">
+      <main className="flex-1 shell py-10 lg:py-14">
         <Button variant="ghost" onClick={() => navigate("/cart")} className="mb-6">
           <ArrowRight className="h-4 w-4 ml-2" />
           العودة للسلة
         </Button>
 
-        <h1 className="text-3xl font-bold text-foreground mb-8">إتمام الطلب</h1>
+        <Reveal>
+          <h1 className="text-balance text-3xl font-bold leading-[1.45] text-foreground mb-3 md:text-5xl">إتمام الطلب</h1>
+          <div className="rule-gold" aria-hidden />
+        </Reveal>
 
-        <div className="grid lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-6">
+        <div className="mt-8 grid lg:grid-cols-3 gap-8">
+          <Reveal className="lg:col-span-2">
+          <div className="space-y-6">
             <Card className="p-6">
               <h3 className="text-lg font-bold text-foreground mb-4">بيانات العميل</h3>
               <div className="grid sm:grid-cols-2 gap-4">
@@ -723,8 +728,10 @@ const CheckoutPage = () => {
               </div>
             </Card>
           </div>
+          </Reveal>
 
           <div>
+            <Reveal variant="right" delay={100}>
             <Card className="p-6 sticky top-24">
               <h3 className="text-lg font-bold text-foreground mb-4">ملخص الطلب</h3>
 
@@ -794,6 +801,7 @@ const CheckoutPage = () => {
                 🔒 الدفع آمن ومشفّر عبر بوابة Paymob
               </p>
             </Card>
+            </Reveal>
           </div>
         </div>
       </main>
