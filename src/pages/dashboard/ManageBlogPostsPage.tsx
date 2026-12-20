@@ -16,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Newspaper, Eye, EyeOff, Tag, Palette, AlignRight, AlignCenter, AlignLeft, FileDown } from "lucide-react";
+import { Plus, Pencil, Trash2, Newspaper, Tag, Palette, AlignRight, AlignCenter, AlignLeft, FileDown } from "lucide-react";
 import HostingerImageUpload from "@/components/HostingerImageUpload";
 import ArticleBlocksEditor from "@/components/dashboard/ArticleBlocksEditor";
 import {
@@ -135,7 +135,17 @@ const ManageBlogPostsPage = () => {
   const [formData, setFormData] = useState(createEmptyForm);
   const [categoryFormData, setCategoryFormData] = useState(emptyCategoryForm);
   const [activeTab, setActiveTab] = useState("posts");
+  const [updatingPosts, setUpdatingPosts] = useState<Record<string, boolean>>({});
   const contentRef = useRef<HTMLTextAreaElement>(null);
+
+  const markPostUpdating = (id: string, updating: boolean) => {
+    setUpdatingPosts((prev) => {
+      if (updating) return { ...prev, [id]: true };
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  };
 
   const applyAlign = (align: "right" | "center" | "left") => {
     const ta = contentRef.current;
@@ -223,6 +233,11 @@ const ManageBlogPostsPage = () => {
     }
     return "#3B82F6";
   };
+
+  // Resolve legacy posts (category text only) to the matching category so the
+  // inline switcher opens on the right value instead of "بدون تصنيف".
+  const getCategoryValue = (post: BlogPost) =>
+    post.category_id || categories.find((cat) => cat.name === post.category)?.id || "none";
 
   // Post CRUD
   const openCreate = () => {
@@ -447,17 +462,72 @@ const ManageBlogPostsPage = () => {
     }
   };
 
-  const togglePublish = async (post: BlogPost) => {
+  const togglePublish = async (post: BlogPost, checked: boolean) => {
+    if (checked === post.is_published) return;
+
+    // Flip the switch immediately, then confirm with the database. A full
+    // refetch here would replace the table with the loading spinner on every
+    // toggle, which made the switch feel laggy.
+    setPosts((prev) =>
+      prev.map((item) => (item.id === post.id ? { ...item, is_published: checked } : item)),
+    );
+    markPostUpdating(post.id, true);
+
     try {
       const { error } = await supabase
         .from("blog_posts")
-        .update({ is_published: !post.is_published })
+        .update({ is_published: checked })
         .eq("id", post.id);
       if (error) throw error;
-      toast({ title: post.is_published ? "تم إلغاء النشر" : "تم نشر المقال" });
-      fetchPosts();
+      toast({ title: checked ? "تم نشر المقال" : "تم إلغاء النشر" });
     } catch (error) {
       console.error("Error toggling publish:", error);
+      setPosts((prev) =>
+        prev.map((item) => (item.id === post.id ? { ...item, is_published: !checked } : item)),
+      );
+      toast({ title: "حدث خطأ أثناء تحديث حالة النشر", variant: "destructive" });
+    } finally {
+      markPostUpdating(post.id, false);
+    }
+  };
+
+  const changePostCategory = async (post: BlogPost, value: string) => {
+    if (value === getCategoryValue(post)) return;
+
+    const category = value === "none" ? null : categories.find((cat) => cat.id === value) || null;
+    const nextCategory = {
+      category_id: category?.id || null,
+      category: category?.name || null,
+    };
+    const previousCategory = {
+      category_id: post.category_id,
+      category: post.category,
+    };
+
+    setPosts((prev) =>
+      prev.map((item) => (item.id === post.id ? { ...item, ...nextCategory } : item)),
+    );
+    markPostUpdating(post.id, true);
+
+    try {
+      const { error } = await supabase
+        .from("blog_posts")
+        .update(nextCategory)
+        .eq("id", post.id);
+      if (error) throw error;
+      toast({
+        title: category
+          ? `تم تحويل المقال إلى «${category.name}»`
+          : "تم إزالة تصنيف المقال",
+      });
+    } catch (error) {
+      console.error("Error changing post category:", error);
+      setPosts((prev) =>
+        prev.map((item) => (item.id === post.id ? { ...item, ...previousCategory } : item)),
+      );
+      toast({ title: "حدث خطأ أثناء تغيير التصنيف", variant: "destructive" });
+    } finally {
+      markPostUpdating(post.id, false);
     }
   };
 
@@ -598,30 +668,67 @@ const ManageBlogPostsPage = () => {
                             {post.title}
                           </TableCell>
                           <TableCell className="text-right">
-                            {getCategoryName(post) !== "-" ? (
-                              <Badge
-                                variant="secondary"
-                                style={{ borderColor: getCategoryColor(post), borderWidth: 1, borderStyle: "solid" }}
+                            <Select
+                              value={getCategoryValue(post)}
+                              onValueChange={(value) => changePostCategory(post, value)}
+                              disabled={!!updatingPosts[post.id]}
+                            >
+                              <SelectTrigger
+                                className="h-8 w-[180px] rounded-full border-border/70 bg-background px-3 text-xs font-medium"
+                                aria-label={`تغيير تصنيف: ${post.title}`}
                               >
-                                <span className="w-2 h-2 rounded-full inline-block mr-1.5" style={{ backgroundColor: getCategoryColor(post) }} />
-                                {getCategoryName(post)}
-                              </Badge>
-                            ) : (
-                              <span className="text-muted-foreground text-sm">-</span>
-                            )}
+                                <div className="flex min-w-0 items-center gap-1.5">
+                                  <span
+                                    className="h-2 w-2 shrink-0 rounded-full"
+                                    style={{
+                                      backgroundColor:
+                                        post.category_id || post.category ? getCategoryColor(post) : "#94A3B8",
+                                    }}
+                                  />
+                                  <span className="truncate">
+                                    {getCategoryName(post) === "-" ? "بدون تصنيف" : getCategoryName(post)}
+                                  </span>
+                                </div>
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="none">بدون تصنيف</SelectItem>
+                                {categories
+                                  .filter((cat) => cat.is_active || cat.id === post.category_id)
+                                  .map((cat) => (
+                                    <SelectItem key={cat.id} value={cat.id}>
+                                      <div className="flex items-center gap-2">
+                                        <span
+                                          className="h-2.5 w-2.5 rounded-full"
+                                          style={{ backgroundColor: cat.color || "#3B82F6" }}
+                                        />
+                                        {cat.name}
+                                        {!cat.is_active && (
+                                          <span className="text-xs text-muted-foreground">(معطّل)</span>
+                                        )}
+                                      </div>
+                                    </SelectItem>
+                                  ))}
+                              </SelectContent>
+                            </Select>
                           </TableCell>
                           <TableCell className="text-right">
-                            <Badge
-                              variant={post.is_published ? "default" : "outline"}
-                              className="cursor-pointer"
-                              onClick={() => togglePublish(post)}
-                            >
-                              {post.is_published ? (
-                                <><Eye className="h-3 w-3 ml-1" /> منشور</>
-                              ) : (
-                                <><EyeOff className="h-3 w-3 ml-1" /> مسودة</>
-                              )}
-                            </Badge>
+                            <div className="flex items-center gap-2">
+                              <Switch
+                                id={`publish-${post.id}`}
+                                checked={post.is_published}
+                                disabled={!!updatingPosts[post.id]}
+                                onCheckedChange={(checked) => togglePublish(post, checked)}
+                                aria-label={`${post.is_published ? "إلغاء نشر" : "نشر"} ${post.title}`}
+                              />
+                              <Label
+                                htmlFor={`publish-${post.id}`}
+                                className={`cursor-pointer text-xs font-medium ${
+                                  post.is_published ? "text-primary" : "text-muted-foreground"
+                                }`}
+                              >
+                                {post.is_published ? "منشور" : "مسودة"}
+                              </Label>
+                            </div>
                           </TableCell>
                           <TableCell className="text-right text-sm text-muted-foreground whitespace-nowrap" dir="ltr">
                             {new Date(post.created_at).toLocaleDateString("en-GB")}
