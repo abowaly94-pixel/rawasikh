@@ -10,7 +10,6 @@ export interface CourseCardProps {
   title: string;
   description?: string | null;
   image?: string | null;
-  featured?: boolean;
   isFree?: boolean;
   priceText: string;
   /** Optional hint such as "لكل مستوى" for multi-level courses. */
@@ -19,7 +18,6 @@ export interface CourseCardProps {
   hours?: string;
   lessonsLabel?: string;
   rating?: number | null;
-  featuredLabel?: string;
   freeLabel?: string;
   priceLabel?: string;
   detailsLabel?: string;
@@ -48,7 +46,6 @@ const CourseCard = ({
   title,
   description,
   image,
-  featured,
   isFree,
   priceText,
   priceHint,
@@ -56,7 +53,6 @@ const CourseCard = ({
   hours,
   lessonsLabel,
   rating,
-  featuredLabel,
   freeLabel,
   priceLabel,
   detailsLabel,
@@ -112,21 +108,11 @@ const CourseCard = ({
           aria-hidden
         />
 
-        <div className="absolute inset-x-3 top-3 flex items-start justify-between gap-2">
-          {featured ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-ink shadow-sm">
-              <Star className="h-3 w-3 fill-current" aria-hidden />
-              {featuredLabel}
-            </span>
-          ) : (
-            <span />
-          )}
-          {isFree && (
-            <span className="rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-primary shadow-sm">
-              {freeLabel}
-            </span>
-          )}
-        </div>
+        {isFree && (
+          <span className="absolute end-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold text-primary shadow-sm">
+            {freeLabel}
+          </span>
+        )}
 
         {category && (
           <span className="absolute inset-x-3 bottom-3 w-fit max-w-[85%] truncate whitespace-nowrap rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">

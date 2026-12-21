@@ -190,7 +190,8 @@
     "titleHighlight": " articles",
     "description": "Articles éducatifs et conseils professionnels des experts de Rawasikh",
     "readTime": "lecture",
-    "readMore": "Lire la suite"
+    "readMore": "Lire la suite",
+    "dragHint": "Faites glisser horizontalement pour parcourir plus d’articles"
   },
   "newsSection": {
     "badge": "Dernières actualités et vidéos",

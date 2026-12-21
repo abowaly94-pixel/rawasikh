@@ -572,11 +572,6 @@ const CourseDetailsPage = () => {
                     </div>
                   )}
 
-                  {course.is_featured && (
-                    <span className="absolute start-4 top-4 inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[11px] font-bold text-ink shadow-sm">
-                      {t("courseDetails.featuredCourse")}
-                    </span>
-                  )}
                 </div>
                 </Reveal>
 

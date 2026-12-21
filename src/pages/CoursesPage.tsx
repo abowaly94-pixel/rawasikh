@@ -539,12 +539,10 @@ const CoursesPage = () => {
                               title={courseTitle}
                               description={courseDescription}
                               image={course.thumbnail_url}
-                              featured={course.is_featured}
                               isFree={isFree}
                               priceText={priceText}
                               priceLabel={t("coursesPage.priceLabel")}
                               category={courseCategory ? tt(courseCategory.name) : null}
-                              featuredLabel={t("coursesPage.featured")}
                               freeLabel={t("coursesPage.free")}
                               detailsLabel={t("coursesPage.viewDetails")}
                               isRtl={isRtl}

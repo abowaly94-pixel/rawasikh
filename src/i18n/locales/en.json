@@ -228,7 +228,8 @@
     "titleHighlight": " Articles",
     "description": "Educational articles and professional tips from Rawasikh experts",
     "readTime": "read",
-    "readMore": "Read More"
+    "readMore": "Read More",
+    "dragHint": "Drag sideways to browse more articles"
   },
   "newsSection": {
     "badge": "Latest News & Videos",

@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import useEmblaCarousel from "embla-carousel-react";
-import Autoplay from "embla-carousel-autoplay";
 import {
   ArrowLeft,
   ArrowRight,
@@ -45,11 +44,6 @@ import VideoPreview from "@/components/site/VideoPreview";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-} from "@/components/ui/carousel";
 import { resolvePrice, formatPrice, perLevelLabel, type PricesMap } from "@/lib/coursePrice";
 import { getLocalizedCourseDescription, getLocalizedCourseTitle } from "@/lib/courseTranslations";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -65,6 +59,8 @@ import assessmentLevel from "@/assets/assessment/assessment-level.jpg";
 import assessmentResults from "@/assets/assessment/assessment-results.jpg";
 import assessmentRecommendation from "@/assets/assessment/assessment-recommendation.jpg";
 import blogFallbackImage from "@/assets/blog-fallback-library.jpg";
+import blogWaqfImage from "@/assets/blog-waqf.jpg";
+import blogArabicIdentityImage from "@/assets/blog-arabic-identity-clean.jpg";
 import { getBlogImageFallback, getBlogImageUrl } from "@/lib/blogImageFallbacks";
 import { cn } from "@/lib/utils";
 
@@ -267,6 +263,120 @@ const TestimonialsSlider = () => {
 };
 
 /* -------------------------------------------------------------------------- */
+/*  Latest articles                                                           */
+/* -------------------------------------------------------------------------- */
+
+type BlogCardData = {
+  id: string;
+  title: string;
+  excerpt: string;
+  category?: string;
+  readTime?: string;
+  image: string;
+  fallbackImage?: string;
+  href: string;
+};
+
+// Editorial seeds shown when no published articles are available.
+const SEED_BLOG_CARDS: BlogCardData[] = [
+  {
+    id: "arabic-teaching",
+    title: "5 استراتيجيات فعّالة لتعليم اللغة العربية للناطقين بغيرها",
+    excerpt:
+      "تعرّف على أحدث الأساليب والاستراتيجيات المستخدمة في تعليم اللغة العربية كلغة ثانية.",
+    category: "التعليم",
+    readTime: "5",
+    image: blogArabicIdentityImage,
+    href: "/blog",
+  },
+  {
+    id: "digital-transformation",
+    title: "أهمية التحول الرقمي في المؤسسات التعليمية",
+    excerpt: "كيف يمكن للتحول الرقمي أن يُحدث نقلة نوعية في جودة التعليم؟",
+    category: "التدريب",
+    readTime: "7",
+    image: blogFallbackImage,
+    href: "/blog",
+  },
+  {
+    id: "thesis-guide",
+    title: "دليلك الشامل لكتابة رسالة ماجستير متميزة",
+    excerpt:
+      "نقدّم لك خطوات عملية ونصائح من خبراء أكاديميين لمساعدتك في إعداد رسالة قوية.",
+    category: "الخدمات الأكاديمية",
+    readTime: "10",
+    image: blogWaqfImage,
+    href: "/blog",
+  },
+];
+
+const BlogCard = ({
+  title,
+  excerpt,
+  category,
+  readTime,
+  image,
+  fallbackImage,
+  href,
+}: Omit<BlogCardData, "id">) => {
+  const { t } = useTranslation();
+
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.045] transition-colors duration-300 hover:border-gold/30 hover:bg-white/[0.07]">
+      <Link
+        to={href}
+        className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold/70"
+      >
+        <div className="relative aspect-[16/9] overflow-hidden bg-white/[0.05]">
+          {fallbackImage ? (
+            <SmartImage
+              src={image}
+              fallbackSrc={fallbackImage}
+              alt={title}
+              width={480}
+              height={270}
+              widths={[320, 480, 640, 800]}
+              sizes="(min-width: 1024px) 31vw, (min-width: 768px) 46vw, 92vw"
+              quality={74}
+              referrerPolicy="no-referrer"
+              className="transition-transform duration-700 group-hover:scale-[1.04]"
+            />
+          ) : (
+            <img
+              src={image}
+              alt={title}
+              width={480}
+              height={270}
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+            />
+          )}
+        </div>
+        <div className="flex flex-1 flex-col p-5">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            {category && (
+              <span className="rounded-full border border-gold/25 bg-gold/10 px-2.5 py-0.5 text-[11px] font-bold text-gold">
+                {category}
+              </span>
+            )}
+            {readTime && (
+              <span className="text-[11.5px] text-white/50 nums">
+                {readTime} {t("blogSection.readTime")}
+              </span>
+            )}
+          </div>
+          <h3 className="line-clamp-2 text-[15px] font-bold leading-7 text-white">{title}</h3>
+          {excerpt && (
+            <p className="mt-2 line-clamp-3 text-[13px] leading-7 text-white/60">{excerpt}</p>
+          )}
+        </div>
+      </Link>
+    </article>
+  );
+};
+
+/* -------------------------------------------------------------------------- */
 /*  Page                                                                      */
 /* -------------------------------------------------------------------------- */
 
@@ -279,18 +389,6 @@ const Index = () => {
   const reducedMotion = usePrefersReducedMotion();
   const heroRef = useRef<HTMLElement>(null);
   const heroVisualRef = useRef<HTMLDivElement>(null);
-
-  // One stable autoplay instance so the blog carousel advances on its own.
-  // It pauses while the visitor hovers or focuses inside the carousel, and
-  // stays off completely when reduced motion is requested.
-  const blogAutoplay = useRef(
-    Autoplay({
-      delay: 4500,
-      stopOnInteraction: false,
-      stopOnMouseEnter: true,
-      stopOnFocusIn: true,
-    }),
-  );
 
   // Hero choreography: headline lines rise out of their masks in a
   // TweenJS-style timeline, the gilded ring settles in and the halo blooms,
@@ -466,7 +564,7 @@ const Index = () => {
     },
   });
 
-  const { data: blogPosts } = useQuery({
+  const { data: blogPosts, isLoading: blogLoading } = useQuery({
     queryKey: ["blog_posts_homepage"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -474,11 +572,27 @@ const Index = () => {
         .select("*")
         .eq("is_published", true)
         .order("created_at", { ascending: false })
-        .limit(12);
+        .limit(6);
       if (error) throw error;
       return data;
     },
   });
+
+  // When the backend has no published articles (or the request fails), keep
+  // the section alive with editorial seed cards.
+  const blogCards = useMemo<BlogCardData[]>(() => {
+    if (!blogPosts || blogPosts.length === 0) return SEED_BLOG_CARDS;
+    return blogPosts.map((post) => ({
+      id: post.id,
+      title: post.title,
+      excerpt: post.excerpt || "",
+      category: post.category || undefined,
+      readTime: post.read_time ? String(post.read_time) : undefined,
+      image: getBlogImageUrl(post),
+      fallbackImage: getBlogImageFallback(post),
+      href: `/blog/${post.id}`,
+    }));
+  }, [blogPosts]);
 
   const services = [
     {
@@ -797,10 +911,8 @@ const Index = () => {
                                 title={courseTitle}
                                 description={courseDescription}
                                 image={course.thumbnail_url}
-                                featured={course.is_featured}
                                 isFree={isFree}
                                 priceText={priceText}
-                                featuredLabel={t("coursesSection.featured")}
                                 freeLabel={t("coursesSection.free")}
                                 detailsLabel={t("coursesPage.viewDetails")}
                                 isRtl={isRtl}
@@ -1032,14 +1144,28 @@ const Index = () => {
         <NewsUpdatesSection />
 
         {/* ================= BLOG ================= */}
-        <section className="section-y bg-background">
-          <div className="shell">
+        <section
+          className="relative overflow-hidden text-white"
+          style={{
+            background:
+              "radial-gradient(120% 140% at 50% 0%, hsl(var(--brand-deep)) 0%, hsl(var(--ink)) 60%, hsl(var(--ink)) 100%)",
+          }}
+        >
+          <div className="pattern-lattice-light pointer-events-none absolute inset-0 opacity-[0.05]" aria-hidden />
+          <div
+            className="pointer-events-none absolute -top-20 start-1/2 h-72 w-72 -translate-x-1/2 rounded-full blur-3xl"
+            style={{ background: "hsl(var(--gold) / 0.16)" }}
+            aria-hidden
+          />
+
+          <div className="shell relative z-10 pb-16 pt-12 sm:pb-20 sm:pt-16 lg:pt-20">
             <SectionHeading
+              tone="dark"
               title={t("blogSection.title")}
               highlight={t("blogSection.titleHighlight")}
               description={t("blogSection.description")}
               action={
-                <Button asChild variant="outline" className="gap-2 rounded-xl">
+                <Button asChild variant="secondary" className="gap-2 rounded-xl">
                   <Link to="/blog">
                     {t("nav.blog")}
                     <ArrowIcon className="h-4 w-4" aria-hidden />
@@ -1047,137 +1173,28 @@ const Index = () => {
                 </Button>
               }
             />
-
-            <div className="mt-8">
-              {blogPosts && blogPosts.length > 0 ? (
-                <Carousel
-                  opts={{
-                    align: "start",
-                    direction: i18n.dir() === "rtl" ? "rtl" : "ltr",
-                    loop: blogPosts.length > 3,
-                  }}
-                  plugins={reducedMotion ? [] : [blogAutoplay.current]}
-                  className="w-full"
-                >
-                  <CarouselContent className="-ms-4">
-                    {blogPosts.map((post) => (
-                      <CarouselItem
-                        key={post.id}
-                        className="ps-4 basis-full sm:basis-1/2 lg:basis-1/3"
-                      >
-                        <article className="surface-card group flex h-full flex-col overflow-hidden">
-                          <Link to={`/blog/${post.id}`} className="block">
-                            <div className="relative aspect-[16/9] overflow-hidden bg-brand-soft">
-                              {/* Resolve the image exactly like the article page does,
-                                  so the card and the post always show the same cover. */}
-                              <SmartImage
-                                src={getBlogImageUrl(post)}
-                                fallbackSrc={getBlogImageFallback(post)}
-                                alt={post.title}
-                                width={400}
-                                height={225}
-                                widths={[320, 480, 640, 800]}
-                                sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 92vw"
-                                quality={72}
-                                referrerPolicy="no-referrer"
-                                className="transition-transform duration-700 group-hover:scale-[1.04]"
-                              />
-                            </div>
-                          </Link>
-
-                          <div className="flex flex-1 flex-col p-5">
-                            <div className="mb-3 flex flex-wrap items-center gap-2">
-                              {post.category && (
-                                <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-[11px] font-bold text-gold-strong">
-                                  {post.category}
-                                </span>
-                              )}
-                              {post.read_time && (
-                                <span className="text-[11.5px] text-muted-foreground nums">
-                                  {post.read_time} {t("blogSection.readTime")}
-                                </span>
-                              )}
-                            </div>
-
-                            <h3 className="line-clamp-2 text-[15px] font-bold leading-7 text-foreground transition-colors group-hover:text-primary">
-                              <Link to={`/blog/${post.id}`}>{post.title}</Link>
-                            </h3>
-                            {post.excerpt && (
-                              <p className="mt-2 line-clamp-3 text-[13px] leading-7 text-muted-foreground">
-                                {post.excerpt}
-                              </p>
-                            )}
-
-                            <div className="mt-auto flex items-center justify-between border-t border-border/80 pt-4">
-                              <span className="text-[11.5px] text-muted-foreground nums">
-                                {new Date(post.created_at).toLocaleDateString(i18n.language)}
-                              </span>
-                              <Link
-                                to={`/blog/${post.id}`}
-                                className="inline-flex items-center gap-1 text-[12.5px] font-semibold text-primary"
-                              >
-                                {t("blogSection.readMore")}
-                              </Link>
-                            </div>
-                          </div>
-                        </article>
-                      </CarouselItem>
-                    ))}
-                  </CarouselContent>
-                </Carousel>
+            <div className="mt-10">
+              {blogLoading ? (
+                <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+                  {[0, 1, 2].map((item) => (
+                    <div
+                      key={item}
+                      className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.04]"
+                    >
+                      <div className="aspect-[16/9] w-full bg-white/[0.06] motion-safe:animate-pulse" />
+                      <div className="space-y-3 p-5">
+                        <div className="h-4 w-24 rounded-full bg-white/10 motion-safe:animate-pulse" />
+                        <div className="h-5 w-4/5 rounded bg-white/10 motion-safe:animate-pulse" />
+                        <div className="h-4 w-full rounded bg-white/[0.07] motion-safe:animate-pulse" />
+                        <div className="h-4 w-2/3 rounded bg-white/[0.07] motion-safe:animate-pulse" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
               ) : (
                 <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                  {[
-                    {
-                      title: "5 استراتيجيات فعّالة لتعليم اللغة العربية للناطقين بغيرها",
-                      excerpt:
-                        "تعرف على أحدث الأساليب والاستراتيجيات المستخدمة في تعليم اللغة العربية كلغة ثانية.",
-                      category: "التعليم",
-                      readTime: "5",
-                    },
-                    {
-                      title: "أهمية التحول الرقمي في المؤسسات التعليمية",
-                      excerpt: "كيف يمكن للتحول الرقمي أن يُحدث نقلة نوعية في جودة التعليم؟",
-                      category: "التدريب",
-                      readTime: "7",
-                    },
-                    {
-                      title: "دليلك الشامل لكتابة رسالة ماجستير متميزة",
-                      excerpt:
-                        "نقدم لك خطوات عملية ونصائح من خبراء أكاديميين لمساعدتك في إعداد رسالة قوية.",
-                      category: "الخدمات الأكاديمية",
-                      readTime: "10",
-                    },
-                  ].map((post) => (
-                    <article key={post.title} className="surface-card flex h-full flex-col overflow-hidden">
-                      <div className="relative aspect-[16/9] overflow-hidden bg-brand-soft">
-                        <img
-                          src={blogFallbackImage}
-                          alt={post.title}
-                          width={400}
-                          height={225}
-                          loading="lazy"
-                          decoding="async"
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                      <div className="flex flex-1 flex-col p-5">
-                        <div className="mb-3 flex items-center gap-2">
-                          <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-[11px] font-bold text-gold-strong">
-                            {post.category}
-                          </span>
-                          <span className="text-[11.5px] text-muted-foreground nums">
-                            {post.readTime} {t("blogSection.readTime")}
-                          </span>
-                        </div>
-                        <h3 className="line-clamp-2 text-[15px] font-bold leading-7 text-foreground">
-                          {post.title}
-                        </h3>
-                        <p className="mt-2 line-clamp-3 text-[13px] leading-7 text-muted-foreground">
-                          {post.excerpt}
-                        </p>
-                      </div>
-                    </article>
+                  {blogCards.map(({ id, ...card }) => (
+                    <BlogCard key={id} {...card} />
                   ))}
                 </div>
               )}

@@ -223,7 +223,7 @@ const DigitalSolutionsPage = () => {
                         className="pointer-events-none absolute inset-0"
                         style={{
                           background:
-                            "linear-gradient(to top, hsl(var(--card) / 0.92) 0%, hsl(var(--card) / 0.22) 18%, transparent 45%), radial-gradient(80% 60% at 100% 0%, hsl(var(--gold) / 0.16) 0%, transparent 60%)",
+                            "radial-gradient(80% 60% at 100% 0%, hsl(var(--gold) / 0.16) 0%, transparent 60%)",
                         }}
                         aria-hidden
                       />
