@@ -8,6 +8,7 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/hooks/useAuth";
 import ScrollToTop from "@/components/ScrollToTop";
 import SmoothScroll from "@/components/site/SmoothScroll";
+import StoreGate from "@/components/site/StoreGate";
 import ScrollProgress from "@/components/site/ScrollProgress";
 import { CartProvider } from "@/contexts/CartContext";
 import WhatsAppFloatingButton from "./components/WhatsAppFloatingButton";
@@ -273,8 +274,8 @@ const App = () => (
 
 
 
-            <Route path="/store" element={<StorePage />} />
-            <Route path="/store/:id" element={<ProductDetailsPage />} />
+            <Route path="/store" element={<StoreGate><StorePage /></StoreGate>} />
+            <Route path="/store/:id" element={<StoreGate><ProductDetailsPage /></StoreGate>} />
             <Route path="/cart" element={<CartPage />} />
             <Route path="/checkout" element={<CheckoutPage />} />
             <Route path="/payment/callback" element={<PaymentCallbackPage />} />

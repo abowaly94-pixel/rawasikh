@@ -36,6 +36,7 @@ import { getBlogImageUrl } from "@/lib/blogImageFallbacks";
 import { portfolioFallbackImage } from "@/lib/portfolioImages";
 import { htmlToPlainText } from "@/lib/richText";
 import { useTermsTranslation } from "@/hooks/useTermsTranslation";
+import { useStoreEnabled } from "@/hooks/useStoreEnabled";
 import portfolioFallbackLibrary from "@/assets/blog-fallback-library.jpg";
 
 type CourseResult = {
@@ -352,6 +353,7 @@ const ResultLink = ({
 
 const SearchPage = () => {
   const { t, i18n } = useTranslation();
+  const { storeEnabled } = useStoreEnabled();
   const isRtl = i18n.dir() === "rtl";
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -479,8 +481,8 @@ const SearchPage = () => {
         keywords: ["سلة", "مشتريات", "cart", "checkout"],
         icon: ShoppingCart,
       },
-    ],
-    [t],
+    ].filter((page) => storeEnabled || (page.to !== "/store" && page.to !== "/cart")),
+    [t, storeEnabled],
   );
 
   const browseLinks = useMemo(
@@ -533,8 +535,8 @@ const SearchPage = () => {
         description: t("searchPage.pageDescriptions.contact"),
         icon: Mail,
       },
-    ],
-    [t],
+    ].filter((link) => storeEnabled || link.to !== "/store"),
+    [t, storeEnabled],
   );
 
   const { data, isLoading, isFetching } = useQuery({
@@ -676,7 +678,7 @@ const SearchPage = () => {
     staticMatches.length +
     results.courses.length +
     results.posts.length +
-    results.products.length +
+    (storeEnabled ? results.products.length : 0) +
     results.portfolio.length +
     results.exams.length;
 
@@ -882,7 +884,7 @@ const SearchPage = () => {
                   </ResultSection>
                 )}
 
-                {results.products.length > 0 && (
+                {storeEnabled && results.products.length > 0 && (
                   <ResultSection
                     icon={ShoppingBag}
                     title={t("searchPage.sections.products")}

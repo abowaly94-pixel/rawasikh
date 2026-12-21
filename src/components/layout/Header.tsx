@@ -30,6 +30,7 @@ import ThemeToggle from "@/components/ThemeToggle";
 import NewsTicker from "@/components/NewsTicker";
 import HeaderActions from "@/components/layout/HeaderActions";
 import SearchField from "@/components/site/SearchField";
+import { useStoreEnabled } from "@/hooks/useStoreEnabled";
 
 import rawasikhLogo from "@/assets/rawasikh-logo.png";
 import { cn } from "@/lib/utils";
@@ -47,6 +48,7 @@ const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { t, i18n } = useTranslation();
+  const { storeEnabled } = useStoreEnabled();
   const isRtl = i18n.dir() === "rtl";
   const navRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -117,16 +119,17 @@ const Header = () => {
   }, [openDropdown]);
 
   const navItems: NavItem[] = useMemo(
-    () => [
-      { label: t("nav.home"), href: "/" },
-      { label: t("nav.coursesShort"), href: "/courses", dropdown: "courses" },
-      { label: t("nav.servicesShort"), href: "/services", dropdown: "services" },
-      { label: t("nav.levelShort"), href: "/level-assessment" },
-      { label: t("nav.storeShort"), href: "/store" },
-      { label: t("nav.blogShort"), href: "/blog" },
-      { label: t("nav.digitalSolutionsShort"), href: "/digital-solutions" },
-    ],
-    [t],
+    () =>
+      [
+        { label: t("nav.home"), href: "/" },
+        { label: t("nav.coursesShort"), href: "/courses", dropdown: "courses" as NavDropdown },
+        { label: t("nav.servicesShort"), href: "/services", dropdown: "services" as NavDropdown },
+        { label: t("nav.levelShort"), href: "/level-assessment" },
+        ...(storeEnabled ? [{ label: t("nav.storeShort"), href: "/store" }] : []),
+        { label: t("nav.blogShort"), href: "/blog" },
+        { label: t("nav.digitalSolutionsShort"), href: "/digital-solutions" },
+      ] as NavItem[],
+    [t, storeEnabled],
   );
 
   const serviceLinks = useMemo(

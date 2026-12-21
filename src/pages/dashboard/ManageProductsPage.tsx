@@ -14,7 +14,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Plus, Edit, Trash2, ShoppingCart, ImageIcon, ClipboardList, Check, X, Package, Eye } from "lucide-react";
+import { Plus, Edit, Trash2, ShoppingCart, ImageIcon, ClipboardList, Check, X, Package, Eye, Upload, Loader2 } from "lucide-react";
+import StoreVisibilityCard from "@/components/dashboard/StoreVisibilityCard";
 
 interface Product {
   id: string;
@@ -68,6 +69,7 @@ const ManageProductsPage = () => {
   const [category, setCategory] = useState("");
   const [stockQuantity, setStockQuantity] = useState(0);
   const [isActive, setIsActive] = useState(true);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   // Orders state
   const [orders, setOrders] = useState<Order[]>([]);
@@ -121,6 +123,36 @@ const ManageProductsPage = () => {
     setEditingProduct(p); setName(p.name); setDescription(p.description || "");
     setPrice(p.price); setImageUrl(p.image_url || ""); setCategory(p.category || "");
     setStockQuantity(p.stock_quantity); setIsActive(p.is_active); setDialogOpen(true);
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("يرجى اختيار ملف صورة");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("حجم الصورة كبير جدًا (الحد الأقصى 5 ميجابايت)");
+      e.target.value = "";
+      return;
+    }
+    setUploadingImage(true);
+    try {
+      const { sanitizeExt } = await import("@/lib/sanitizeUpload");
+      const ext = sanitizeExt(file.name, "jpg");
+      const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error } = await supabase.storage.from("site-assets").upload(path, file, { upsert: false });
+      if (error) throw error;
+      const { data } = supabase.storage.from("site-assets").getPublicUrl(path);
+      setImageUrl(data.publicUrl);
+      toast.success("تم رفع الصورة بنجاح");
+    } catch (err: any) {
+      toast.error("فشل رفع الصورة: " + (err?.message || ""));
+    } finally {
+      setUploadingImage(false);
+      e.target.value = "";
+    }
   };
 
   const handleSubmit = async () => {
@@ -190,6 +222,8 @@ const ManageProductsPage = () => {
           <h1 className="text-2xl font-bold">المنتجات</h1>
         </div>
 
+        <StoreVisibilityCard />
+
         <Tabs defaultValue="products" className="w-full">
           <TabsList className="grid w-full grid-cols-2 max-w-md">
             <TabsTrigger value="products" className="flex items-center gap-2">
@@ -242,14 +276,65 @@ const ManageProductsPage = () => {
                       <Input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="مثال: كتب، أدوات..." />
                     </div>
                     <div className="space-y-2">
-                      <Label>رابط الصورة</Label>
-                      <Input value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." />
+                      <Label htmlFor="product-image-upload">صورة المنتج</Label>
+                      {imageUrl ? (
+                        <div className="relative overflow-hidden rounded-lg border border-border bg-muted">
+                          <img src={imageUrl} alt="معاينة صورة المنتج" className="h-40 w-full object-cover" />
+                          <Button
+                            type="button"
+                            variant="destructive"
+                            size="icon"
+                            className="absolute top-2 end-2 h-8 w-8"
+                            onClick={() => setImageUrl("")}
+                            aria-label="إزالة الصورة"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <Label
+                          htmlFor="product-image-upload"
+                          className="flex h-32 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-dashed border-border bg-muted/40 text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
+                        >
+                          {uploadingImage ? <Loader2 className="h-6 w-6 animate-spin" /> : <Upload className="h-6 w-6" />}
+                          <span className="text-sm font-medium">
+                            {uploadingImage ? "جاري رفع الصورة..." : "اضغط لرفع صورة من جهازك"}
+                          </span>
+                          <span className="text-xs">يفضل 800×800 بكسل — PNG / JPG / WebP حتى 5 ميجابايت</span>
+                        </Label>
+                      )}
+                      <input
+                        id="product-image-upload"
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={handleImageUpload}
+                        disabled={uploadingImage}
+                      />
+                      {imageUrl && (
+                        <Label
+                          htmlFor="product-image-upload"
+                          className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-background px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+                        >
+                          {uploadingImage ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                          {uploadingImage ? "جاري الرفع..." : "استبدال الصورة بصورة من جهازك"}
+                        </Label>
+                      )}
+                      <Input
+                        dir="ltr"
+                        value={imageUrl}
+                        onChange={(e) => setImageUrl(e.target.value)}
+                        placeholder="أو الصق رابط الصورة https://..."
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        المقاس المقترح: 800×800 بكسل (نسبة 1:1) — الصور المربعة تظهر بشكل مثالي في كارت المتجر وصفحة المنتج.
+                      </p>
                     </div>
                     <div className="flex items-center gap-3">
                       <Switch checked={isActive} onCheckedChange={setIsActive} />
                       <Label>المنتج متاح للبيع</Label>
                     </div>
-                    <Button onClick={handleSubmit} className="w-full">{editingProduct ? "تحديث" : "إضافة"}</Button>
+                    <Button onClick={handleSubmit} disabled={uploadingImage} className="w-full">{editingProduct ? "تحديث" : "إضافة"}</Button>
                   </div>
                 </DialogContent>
               </Dialog>

@@ -12,6 +12,7 @@ import { toast } from "@/hooks/use-toast";
 import { Upload, Image, Loader2, Trash2, Video, Save, FileText, RotateCcw } from "lucide-react";
 import arDefaults from "@/i18n/locales/ar.json";
 import ContentEditor from "@/components/site-content/ContentEditor";
+import StoreVisibilityCard from "@/components/dashboard/StoreVisibilityCard";
 import { OVERRIDES_KEY, deepMerge, loadAndApplyOverrides } from "@/lib/i18nOverrides";
 
 const toYouTubeEmbed = (url: string): string => {
@@ -244,7 +245,12 @@ const SiteSettingsPage = () => {
           <TabsList>
             <TabsTrigger value="content">محتوى الصفحات</TabsTrigger>
             <TabsTrigger value="media">الصور والفيديو</TabsTrigger>
+            <TabsTrigger value="store">المتجر</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="store" className="space-y-4">
+            <StoreVisibilityCard />
+          </TabsContent>
 
           <TabsContent value="content" className="space-y-4">
             <Tabs defaultValue="home" className="space-y-4">
