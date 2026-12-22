@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useCart } from "@/contexts/CartContext";
+import { useStoreEnabled } from "@/hooks/useStoreEnabled";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ const PaymentCallbackPage = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { clearCart } = useCart();
+  const { storeEnabled } = useStoreEnabled();
   const [status, setStatus] = useState<"loading" | "success" | "failed">("loading");
   const [message, setMessage] = useState("");
   const processedRef = useRef(false);
@@ -107,8 +109,8 @@ const PaymentCallbackPage = () => {
               <p className="text-muted-foreground">{message}</p>
               <div className="flex gap-3 justify-center pt-4">
                 <Button onClick={() => navigate("/dashboard")}>لوحة التحكم</Button>
-                <Button variant="outline" onClick={() => navigate("/store")}>
-                  متابعة التسوق
+                <Button variant="outline" onClick={() => navigate(storeEnabled ? "/store" : "/courses")}>
+                  {storeEnabled ? "متابعة التسوق" : "تصفح الدورات التدريبية"}
                 </Button>
               </div>
             </>

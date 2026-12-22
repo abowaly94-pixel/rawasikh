@@ -34,7 +34,7 @@ const StoreVisibilityCard = () => {
           ظهور المتجر في الموقع
         </CardTitle>
         <CardDescription>
-          عند الإغلاق يختفي رابط المتجر من القائمة الرئيسية وتُغلق صفحة المتجر تلقائيًا للزوار.
+          عند الإغلاق يختفي رابط المتجر من القائمة الرئيسية وتُغلق صفحة المتجر وصفحات المنتجات تلقائيًا.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -43,13 +43,13 @@ const StoreVisibilityCard = () => {
             <p className="flex flex-wrap items-center gap-2 font-semibold">
               {storeEnabled ? "المتجر مفتوح" : "المتجر مغلق"}
               <Badge variant={storeEnabled ? "default" : "secondary"}>
-                {storeEnabled ? "ظاهر للزوار" : "مخفي عن الزوار"}
+                {storeEnabled ? "ظاهر للزوار" : "مخفي عن الجميع"}
               </Badge>
             </p>
             <p className="text-sm text-muted-foreground">
               {storeEnabled
                 ? "يمكن للزوار تصفح المنتجات وإضافتها للسلة."
-                : "لا يمكن للزوار الوصول إلى صفحة المتجر أو صفحات المنتجات."}
+                : "لا يمكن الوصول إلى صفحة المتجر أو صفحات المنتجات."}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-3">

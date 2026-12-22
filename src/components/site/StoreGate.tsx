@@ -1,17 +1,14 @@
 import { Navigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { useStoreEnabled } from "@/hooks/useStoreEnabled";
-import { useAuth } from "@/hooks/useAuth";
 
 /**
  * Wraps storefront routes. When the store is disabled in site settings,
- * visitors are redirected home. Admins / staff with site_settings permission
- * can still preview the store.
+ * everyone (including admins) is redirected home, so the hidden store can
+ * never be reached from public links such as "browse store".
  */
 const StoreGate = ({ children }: { children: React.ReactNode }) => {
   const { storeEnabled, isLoading } = useStoreEnabled();
-  const { userRole, hasPermission } = useAuth();
-  const canPreview = userRole === "admin" || hasPermission("site_settings");
 
   if (isLoading) {
     return (
@@ -21,7 +18,7 @@ const StoreGate = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  if (!storeEnabled && !canPreview) {
+  if (!storeEnabled) {
     return <Navigate to="/" replace />;
   }
 

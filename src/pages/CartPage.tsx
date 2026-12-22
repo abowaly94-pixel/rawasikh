@@ -9,12 +9,14 @@ import { useCart } from "@/contexts/CartContext";
 import { Trash2, Minus, Plus, ShoppingBag, ArrowRight, ImageIcon } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { useTranslation } from "react-i18next";
+import { useStoreEnabled } from "@/hooks/useStoreEnabled";
 
 const CartPage = () => {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.dir() === "rtl";
   const navigate = useNavigate();
   const { items, removeFromCart, updateQuantity, totalPrice, totalItems } = useCart();
+  const { storeEnabled } = useStoreEnabled();
 
   if (items.length === 0) {
     return (
@@ -26,9 +28,9 @@ const CartPage = () => {
             <ShoppingBag className="h-20 w-20 text-muted-foreground/40 mx-auto" />
             <h2 className="text-2xl font-bold text-foreground">{t("cartPage.empty")}</h2>
             <p className="text-muted-foreground">{t("cartPage.emptyDesc")}</p>
-            <Button onClick={() => navigate("/store")}>
+            <Button onClick={() => navigate(storeEnabled ? "/store" : "/courses")}>
               <ArrowRight className="h-4 w-4 ml-2" />
-              {t("cartPage.browseStore")}
+              {storeEnabled ? t("cartPage.browseStore") : t("hero.browseCourses")}
             </Button>
           </div>
           </Reveal>
@@ -42,9 +44,9 @@ const CartPage = () => {
     <div className="min-h-screen bg-background flex flex-col" dir={isRtl ? "rtl" : "ltr"}>
       <Header />
       <main className="flex-1 shell py-10 lg:py-14">
-        <Button variant="ghost" onClick={() => navigate("/store")} className="mb-6">
+        <Button variant="ghost" onClick={() => navigate(storeEnabled ? "/store" : "/courses")} className="mb-6">
           <ArrowRight className="h-4 w-4 ml-2" />
-          {t("cartPage.continueShopping")}
+          {storeEnabled ? t("cartPage.continueShopping") : t("hero.browseCourses")}
         </Button>
 
         <Reveal>
@@ -67,7 +69,13 @@ const CartPage = () => {
                   </div>
                   <div className="flex-1 space-y-2">
                     <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-foreground cursor-pointer hover:text-primary transition-colors" onClick={() => navigate(item.type === "course" ? `/courses/${item.id}` : `/store/${item.id}`)}>
+                      <h3
+                        className={`font-bold text-foreground transition-colors ${item.type === "course" || storeEnabled ? "cursor-pointer hover:text-primary" : ""}`}
+                        onClick={() => {
+                          if (item.type === "course") navigate(`/courses/${item.id}`);
+                          else if (storeEnabled) navigate(`/store/${item.id}`);
+                        }}
+                      >
                         {item.name}
                       </h3>
                       {item.type === "course" && (

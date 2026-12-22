@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useCart } from "@/contexts/CartContext";
+import { useStoreEnabled } from "@/hooks/useStoreEnabled";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Reveal from "@/components/site/Reveal";
@@ -33,6 +34,7 @@ const CheckoutPage = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { items, totalItems, clearCart } = useCart();
+  const { storeEnabled } = useStoreEnabled();
   const [shippingAddress, setShippingAddress] = useState("");
   const [phone, setPhone] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -245,9 +247,9 @@ const CheckoutPage = () => {
           <div className="text-center space-y-4">
             <ShoppingBag className="h-20 w-20 text-muted-foreground/40 mx-auto" />
             <h2 className="text-2xl font-bold text-foreground">السلة فارغة</h2>
-            <Button onClick={() => navigate("/store")}>
+            <Button onClick={() => navigate(storeEnabled ? "/store" : "/courses")}>
               <ArrowRight className="h-4 w-4 ml-2" />
-              تصفح المتجر
+              {storeEnabled ? "تصفح المتجر" : "تصفح الدورات التدريبية"}
             </Button>
           </div>
         </main>
@@ -268,7 +270,9 @@ const CheckoutPage = () => {
               سيتم مراجعة طلبك والتواصل معك قريباً
             </p>
             <div className="flex gap-3 justify-center">
-              <Button onClick={() => navigate("/store")}>متابعة التسوق</Button>
+              <Button onClick={() => navigate(storeEnabled ? "/store" : "/courses")}>
+                {storeEnabled ? "متابعة التسوق" : "تصفح الدورات التدريبية"}
+              </Button>
               <Button variant="outline" onClick={() => navigate("/dashboard")}>لوحة التحكم</Button>
             </div>
           </div>
@@ -304,7 +308,9 @@ const CheckoutPage = () => {
               <p className="text-xs text-muted-foreground mt-3">{t("checkoutWallet.pendingReview")}</p>
             </div>
             <div className="flex gap-3 justify-center">
-              <Button onClick={() => navigate("/store")}>متابعة التسوق</Button>
+              <Button onClick={() => navigate(storeEnabled ? "/store" : "/courses")}>
+                {storeEnabled ? "متابعة التسوق" : "تصفح الدورات التدريبية"}
+              </Button>
               <Button variant="outline" onClick={() => navigate("/dashboard")}>لوحة التحكم</Button>
             </div>
           </div>
