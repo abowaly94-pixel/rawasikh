@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Check, ChevronDown, Globe } from "lucide-react";
-import { languages, type LanguageCode } from "@/i18n";
+import { languages, ensureLanguageLoaded, type LanguageCode } from "@/i18n";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,8 +25,15 @@ const LanguageSwitcher = ({
   const { t, i18n } = useTranslation();
   const currentLang = languages.find((l) => l.code === i18n.language) || languages[0];
 
-  const changeLanguage = (code: LanguageCode) => {
-    if (code !== i18n.language) void i18n.changeLanguage(code);
+  const changeLanguage = async (code: LanguageCode) => {
+    if (code === i18n.language) return;
+    try {
+      await ensureLanguageLoaded(code);
+    } catch (error) {
+      console.error("Failed to load language bundle", error);
+      return;
+    }
+    void i18n.changeLanguage(code);
   };
 
   return (

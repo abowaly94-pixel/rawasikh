@@ -149,6 +149,14 @@ export default {
           from: { opacity: "0" },
           to: { opacity: "1" },
         },
+        marquee: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(calc(-100% - var(--gap)))" },
+        },
+        "marquee-vertical": {
+          from: { transform: "translateY(0)" },
+          to: { transform: "translateY(calc(-100% - var(--gap)))" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -156,6 +164,9 @@ export default {
         float: "float 6s ease-in-out infinite",
         "pulse-slow": "pulse-slow 4s ease-in-out infinite",
         "fade-in": "fade-in 0.5s ease-out both",
+        marquee: "marquee var(--duration, 40s) linear infinite",
+        "marquee-vertical":
+          "marquee-vertical var(--duration, 40s) linear infinite",
       },
       maxWidth: {
         shell: "1280px",

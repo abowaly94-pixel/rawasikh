@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 
-import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { setSmoothScroll } from "@/lib/smoothScroll";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
@@ -23,6 +22,7 @@ const SmoothScroll = () => {
     let cancelled = false;
     let lenis: import("lenis").default | null = null;
     let observer: MutationObserver | null = null;
+    let gsapInstance: typeof import("@/lib/gsap")["gsap"] | null = null;
 
     const tick = (time: number) => {
       lenis?.raf(time * 1000);
@@ -45,8 +45,10 @@ const SmoothScroll = () => {
       else lenis.start();
     };
 
-    import("lenis")
-      .then(({ default: Lenis }) => {
+    // GSAP + Lenis are optional enhancement chunks: loading them dynamically
+    // keeps them out of the critical first-paint bundle.
+    Promise.all([import("@/lib/gsap"), import("lenis")])
+      .then(([{ gsap, ScrollTrigger }, { default: Lenis }]) => {
         if (cancelled) return;
 
         lenis = new Lenis({
@@ -74,6 +76,7 @@ const SmoothScroll = () => {
         lenis.on("scroll", ScrollTrigger.update);
         gsap.ticker.add(tick);
         gsap.ticker.lagSmoothing(0);
+        gsapInstance = gsap;
 
         observer = new MutationObserver(syncLock);
         observer.observe(document.body, {
@@ -83,14 +86,16 @@ const SmoothScroll = () => {
         syncLock();
       })
       .catch(() => {
-        // If the optional chunk cannot load, native scrolling remains intact.
+        // If the optional chunks cannot load, native scrolling remains intact.
       });
 
     return () => {
       cancelled = true;
       observer?.disconnect();
-      gsap.ticker.remove(tick);
-      gsap.ticker.lagSmoothing(500, 33);
+      if (gsapInstance) {
+        gsapInstance.ticker.remove(tick);
+        gsapInstance.ticker.lagSmoothing(500, 33);
+      }
       lenis?.destroy();
       setSmoothScroll(null);
     };

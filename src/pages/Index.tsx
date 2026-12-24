@@ -1,54 +1,46 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { lazy, Suspense, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import useEmblaCarousel from "embla-carousel-react";
 import {
   ArrowLeft,
   ArrowRight,
-  Award,
   BookOpen,
   Briefcase,
-  ChevronLeft,
-  ChevronRight,
   ClipboardCheck,
-  Clock,
   Code2,
   FileText,
   GraduationCap,
   Languages,
   PlayCircle,
-  Quote,
-  Star,
-  UserCheck,
 } from "lucide-react";
 
 import { supabase } from "@/integrations/supabase/client";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import NewsUpdatesSection from "@/components/NewsUpdatesSection";
-import PortfolioSection from "@/components/PortfolioSection";
 import CourseTranslation from "@/components/course/CourseTranslation";
 import Reveal from "@/components/site/Reveal";
 import SectionHeading from "@/components/site/SectionHeading";
 import ServiceShowcase from "@/components/site/ServiceShowcase";
-import Magnetic from "@/components/site/Magnetic";
 import CourseCard from "@/components/site/CourseCard";
 import SmartImage from "@/components/site/SmartImage";
-import SearchField from "@/components/site/SearchField";
 import ImpactSection from "@/components/site/ImpactSection";
-import LearningExperience from "@/components/site/LearningExperience";
-import CtaBand from "@/components/site/CtaBand";
-import VideoPreview from "@/components/site/VideoPreview";
 import SEO from "@/components/SEO";
+
+// Below-the-fold sections are split out of the homepage's critical bundle so
+// the hero can paint and become interactive before their code arrives.
+const NewsUpdatesSection = lazy(() => import("@/components/NewsUpdatesSection"));
+const PortfolioSection = lazy(() => import("@/components/PortfolioSection"));
+const LearningExperience = lazy(() => import("@/components/site/LearningExperience"));
+const CtaBand = lazy(() => import("@/components/site/CtaBand"));
+const VideoPreview = lazy(() => import("@/components/site/VideoPreview"));
+const TestimonialsMarquee = lazy(() => import("@/components/site/TestimonialsMarquee"));
 import { Button } from "@/components/ui/button";
+import { OrbitHero } from "@/components/ui/orbit-cards-hero";
 import { Skeleton } from "@/components/ui/skeleton";
 import { resolvePrice, formatPrice, perLevelLabel, type PricesMap } from "@/lib/coursePrice";
 import { getLocalizedCourseDescription, getLocalizedCourseTitle } from "@/lib/courseTranslations";
-import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
-import { Ease, resetTweenTarget, timeline, tween } from "@/lib/tween";
-import { gsap } from "@/lib/gsap";
 import heroScholar from "@/assets/hero-scholar.jpg";
 import serviceTraining from "@/assets/services/service-training.jpg";
 import serviceEducation from "@/assets/services/service-education.jpg";
@@ -63,204 +55,6 @@ import blogWaqfImage from "@/assets/blog-waqf.jpg";
 import blogArabicIdentityImage from "@/assets/blog-arabic-identity-clean.jpg";
 import { getBlogImageFallback, getBlogImageUrl } from "@/lib/blogImageFallbacks";
 import { cn } from "@/lib/utils";
-
-const testimonialRatings = [5, 5, 5, 5, 4, 5];
-
-/* -------------------------------------------------------------------------- */
-/*  Testimonials                                                              */
-/* -------------------------------------------------------------------------- */
-
-const TestimonialsSlider = () => {
-  const { t, i18n } = useTranslation();
-  const isRtl = i18n.dir() === "rtl";
-  const reducedMotion = usePrefersReducedMotion();
-  const items =
-    (t("testimonials.items", { returnObjects: true }) as Array<{
-      name: string;
-      role: string;
-      text: string;
-    }>) || [];
-  const testimonials = items.map((item, index) => ({
-    ...item,
-    rating: testimonialRatings[index] ?? 5,
-  }));
-
-  const [emblaRef, emblaApi] = useEmblaCarousel({
-    loop: true,
-    direction: isRtl ? "rtl" : "ltr",
-    align: "start",
-    slidesToScroll: 1,
-  });
-  const [canScrollPrev, setCanScrollPrev] = useState(false);
-  const [canScrollNext, setCanScrollNext] = useState(false);
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [snapCount, setSnapCount] = useState(0);
-
-  const onSelect = useCallback(() => {
-    if (!emblaApi) return;
-    setCanScrollPrev(emblaApi.canScrollPrev());
-    setCanScrollNext(emblaApi.canScrollNext());
-    setSelectedIndex(emblaApi.selectedScrollSnap());
-    setSnapCount(emblaApi.scrollSnapList().length);
-  }, [emblaApi]);
-
-  useEffect(() => {
-    if (!emblaApi) return;
-    onSelect();
-    emblaApi.on("select", onSelect);
-    emblaApi.on("reInit", onSelect);
-    return () => {
-      emblaApi.off("select", onSelect);
-      emblaApi.off("reInit", onSelect);
-    };
-  }, [emblaApi, onSelect]);
-
-  // Autoplay pauses on hover, keyboard focus and hidden tabs. It is disabled
-  // entirely for visitors who prefer reduced motion.
-  useEffect(() => {
-    if (!emblaApi || reducedMotion) return;
-
-    const root = emblaApi.rootNode();
-    let timer = 0;
-    let paused = false;
-
-    const start = () => {
-      window.clearInterval(timer);
-      timer = window.setInterval(() => {
-        if (!paused && !document.hidden) emblaApi.scrollNext();
-      }, 7000);
-    };
-    const stop = () => {
-      window.clearInterval(timer);
-      timer = 0;
-    };
-    const pause = () => {
-      paused = true;
-    };
-    const resume = () => {
-      paused = false;
-    };
-    const onVisibilityChange = () => {
-      if (document.hidden) stop();
-      else start();
-    };
-
-    start();
-    root.addEventListener("pointerenter", pause);
-    root.addEventListener("pointerleave", resume);
-    root.addEventListener("focusin", pause);
-    root.addEventListener("focusout", resume);
-    document.addEventListener("visibilitychange", onVisibilityChange);
-
-    return () => {
-      stop();
-      root.removeEventListener("pointerenter", pause);
-      root.removeEventListener("pointerleave", resume);
-      root.removeEventListener("focusin", pause);
-      root.removeEventListener("focusout", resume);
-      document.removeEventListener("visibilitychange", onVisibilityChange);
-    };
-  }, [emblaApi, reducedMotion]);
-
-  return (
-    <div className="relative">
-      <div className="overflow-hidden" ref={emblaRef}>
-        <div className="-ms-10 flex" style={{ direction: isRtl ? "rtl" : "ltr" }}>
-          {testimonials.map((testimonial, index) => (
-            <div
-              key={index}
-              className="min-w-0 flex-[0_0_100%] ps-10 md:flex-[0_0_50%] lg:flex-[0_0_33.3333%]"
-            >
-              <figure className="surface-card flex h-full flex-col p-6">
-                <Quote className="mb-4 h-7 w-7 text-gold/50" aria-hidden />
-                <blockquote className="flex-1 text-[14.5px] leading-8 text-foreground/80">
-                  {testimonial.text}
-                </blockquote>
-
-                <div className="mt-5 flex items-center gap-1" role="img" aria-label={`${testimonial.rating} / 5`}>
-                  {Array.from({ length: 5 }).map((_, starIndex) => (
-                    <Star
-                      key={starIndex}
-                      className={cn(
-                        "h-3.5 w-3.5",
-                        starIndex < testimonial.rating
-                          ? "fill-gold text-gold"
-                          : "text-border",
-                      )}
-                      aria-hidden
-                    />
-                  ))}
-                </div>
-
-                <figcaption className="mt-5 flex items-center gap-3 border-t border-border pt-4">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-soft font-display text-sm font-bold text-primary">
-                    {testimonial.name.trim().charAt(0)}
-                  </span>
-                  <span className="min-w-0">
-                    <span className="block truncate text-sm font-bold text-foreground">
-                      {testimonial.name}
-                    </span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {testimonial.role}
-                    </span>
-                  </span>
-                </figcaption>
-              </figure>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-8 flex items-center justify-center gap-4">
-        <Button
-          variant="outline"
-          size="icon"
-          className="rounded-full"
-          onClick={() => emblaApi?.scrollPrev()}
-          disabled={!canScrollPrev}
-          aria-label={isRtl ? "السابق" : "Previous"}
-        >
-          <ChevronRight className="h-4 w-4" aria-hidden />
-        </Button>
-
-        <div className="flex items-center gap-2" role="tablist" aria-label={t("testimonials.badge")}>
-          {Array.from({ length: snapCount }).map((_, index) => (
-            <button
-              key={index}
-              type="button"
-              role="tab"
-              aria-selected={selectedIndex === index}
-              aria-label={`${t("testimonials.badge")} ${index + 1}`}
-              onClick={() => emblaApi?.scrollTo(index)}
-              className="group flex h-6 w-6 items-center justify-center rounded-full transition-colors"
-            >
-              <span
-                className={cn(
-                  "h-1.5 rounded-full transition-all duration-300",
-                  selectedIndex === index
-                    ? "w-5 bg-gold"
-                    : "w-1.5 bg-border group-hover:bg-muted-foreground/40",
-                )}
-                aria-hidden
-              />
-            </button>
-          ))}
-        </div>
-
-        <Button
-          variant="outline"
-          size="icon"
-          className="rounded-full"
-          onClick={() => emblaApi?.scrollNext()}
-          disabled={!canScrollNext}
-          aria-label={isRtl ? "التالي" : "Next"}
-        >
-          <ChevronLeft className="h-4 w-4" aria-hidden />
-        </Button>
-      </div>
-    </div>
-  );
-};
 
 /* -------------------------------------------------------------------------- */
 /*  Latest articles                                                           */
@@ -384,160 +178,10 @@ const Index = () => {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.dir() === "rtl";
   const ArrowIcon = isRtl ? ArrowLeft : ArrowRight;
-  const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState("");
-  const reducedMotion = usePrefersReducedMotion();
-  const heroRef = useRef<HTMLElement>(null);
-  const heroVisualRef = useRef<HTMLDivElement>(null);
-
-  // Hero choreography: headline lines rise out of their masks in a
-  // TweenJS-style timeline, the gilded ring settles in and the halo blooms,
-  // while the arch and halo drift at different speeds as the hero leaves the
-  // viewport. The small rating chip keeps a slow sine-eased float loop.
-  useLayoutEffect(() => {
-    const hero = heroRef.current;
-    if (!hero || reducedMotion) return;
-
-    const lines = Array.from(hero.querySelectorAll<HTMLElement>(".hero-line-inner"));
-    const ring = hero.querySelector<HTMLElement>(".hero-gold-ring");
-    const halo = hero.querySelector<HTMLElement>(".hero-halo");
-    const floatBadge = hero.querySelector<HTMLElement>(".hero-float-inner");
-
-    const intro = timeline();
-    lines.forEach((line, index) => {
-      intro.add(
-        tween(line, { paused: true }).fromTo(
-          { yPercent: 118, skewY: 5 },
-          { yPercent: 0, skewY: 0 },
-          1180 - index * 60,
-          Ease.quartOut,
-        ),
-        index * 110,
-      );
-    });
-    if (ring) {
-      intro.add(
-        tween(ring, { paused: true }).fromTo(
-          { opacity: 0, scale: 0.975 },
-          { opacity: 1, scale: 1 },
-          950,
-          Ease.cubicOut,
-        ),
-        240,
-      );
-    }
-    if (halo) {
-      intro.add(
-        tween(halo, { paused: true }).fromTo(
-          { opacity: 0 },
-          { opacity: 0.7 },
-          1300,
-          Ease.sineOut,
-        ),
-        160,
-      );
-    }
-    intro.play();
-
-    const canFloat =
-      Boolean(floatBadge) && window.matchMedia("(min-width: 640px)").matches;
-    const floatTween = canFloat && floatBadge
-      ? tween(floatBadge, { loop: true })
-          .fromTo({ y: 0 }, { y: -6 }, 2400, Ease.sineInOut)
-          .to({ y: 0 }, 2400, Ease.sineInOut)
-          .play()
-      : null;
-
-    const ctx = gsap.context(() => {
-      gsap.to(".hero-arch", {
-        yPercent: 6,
-        ease: "none",
-        scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: "bottom top",
-          scrub: 0.8,
-        },
-      });
-
-      gsap.to(".hero-halo", {
-        yPercent: -14,
-        ease: "none",
-        scrollTrigger: {
-          trigger: hero,
-          start: "top top",
-          end: "bottom top",
-          scrub: 1,
-        },
-      });
-    }, hero);
-
-    return () => {
-      intro.destroy();
-      floatTween?.destroy();
-      lines.forEach((line) => {
-        line.style.removeProperty("transform");
-        resetTweenTarget(line);
-      });
-      if (ring) {
-        ring.style.removeProperty("transform");
-        ring.style.removeProperty("opacity");
-        resetTweenTarget(ring);
-      }
-      if (halo) {
-        halo.style.removeProperty("opacity");
-        resetTweenTarget(halo);
-      }
-      if (floatBadge) {
-        floatBadge.style.removeProperty("transform");
-        resetTweenTarget(floatBadge);
-      }
-      ctx.revert();
-    };
-  }, [reducedMotion]);
-
-  // A few pixels of pointer depth on the hero portrait. The values are written
-  // to CSS variables inside rAF, so the effect never triggers React renders.
-  useEffect(() => {
-    const visual = heroVisualRef.current;
-    if (!visual || reducedMotion) return;
-
-    let frame = 0;
-    let targetX = 0;
-    let targetY = 0;
-
-    const paint = () => {
-      frame = 0;
-      visual.style.setProperty("--hero-x", `${targetX.toFixed(2)}px`);
-      visual.style.setProperty("--hero-y", `${targetY.toFixed(2)}px`);
-    };
-
-    const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType === "touch") return;
-      const rect = visual.getBoundingClientRect();
-      targetX = ((event.clientX - rect.left) / rect.width - 0.5) * 9;
-      targetY = ((event.clientY - rect.top) / rect.height - 0.5) * 7;
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-
-    const reset = () => {
-      targetX = 0;
-      targetY = 0;
-      if (!frame) frame = requestAnimationFrame(paint);
-    };
-
-    visual.addEventListener("pointermove", onPointerMove);
-    visual.addEventListener("pointerleave", reset);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      visual.removeEventListener("pointermove", onPointerMove);
-      visual.removeEventListener("pointerleave", reset);
-    };
-  }, [reducedMotion]);
 
   const { data: homeVideoSetting } = useQuery({
     queryKey: ["site_setting_home_video"],
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const { data } = await supabase
         .from("site_settings")
@@ -551,10 +195,13 @@ const Index = () => {
 
   const { data: courses, isLoading: coursesLoading } = useQuery({
     queryKey: ["featured_courses"],
+    staleTime: 2 * 60 * 1000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("courses")
-        .select("*")
+        .select(
+          "id, title, description, updated_at, prices, price, price_label, has_levels, thumbnail_url",
+        )
         .eq("is_published", true)
         .order("display_order", { ascending: true })
         .order("created_at", { ascending: true })
@@ -566,10 +213,11 @@ const Index = () => {
 
   const { data: blogPosts, isLoading: blogLoading } = useQuery({
     queryKey: ["blog_posts_homepage"],
+    staleTime: 2 * 60 * 1000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("blog_posts")
-        .select("*")
+        .select("id, title, excerpt, category, read_time, image_url")
         .eq("is_published", true)
         .order("created_at", { ascending: false })
         .limit(6);
@@ -667,175 +315,16 @@ const Index = () => {
 
       <main>
         {/* ================= HERO ================= */}
-        <section ref={heroRef} className="relative overflow-hidden border-b border-border/70 bg-paper">
-          <div
-            className="pointer-events-none absolute inset-0 opacity-[0.55]"
-            style={{
-              background:
-                "radial-gradient(90% 70% at 85% 10%, hsl(var(--primary) / 0.12) 0%, transparent 60%), radial-gradient(70% 60% at 5% 90%, hsl(var(--gold) / 0.14) 0%, transparent 65%)",
-            }}
-            aria-hidden
-          />
-          <div className="pattern-lattice pointer-events-none absolute inset-0 opacity-[0.035]" aria-hidden />
-
-          <div className="shell relative grid items-center gap-8 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:py-16">
-            {/* Copy */}
-            <div className="max-w-none lg:max-w-xl">
-              <Reveal delay={80}>
-                <h1 className="text-center text-[34px] font-bold leading-[1.4] tracking-tight text-foreground sm:text-[44px] lg:text-start lg:text-[52px]">
-                  <span className="-mb-[0.1em] block overflow-hidden pb-[0.1em]">
-                    <span className="hero-line-inner block">{t("hero.title1")}</span>
-                  </span>
-                  <span className="-mb-[0.1em] mt-1 block overflow-hidden pb-[0.1em]">
-                    <span className="hero-line-inner block text-gradient-brand">
-                      {t("hero.title2")}
-                    </span>
-                  </span>
-                  <span className="-mb-[0.16em] mt-2 block overflow-hidden pb-[0.16em]">
-                    <span className="hero-line-inner block text-[20px] font-semibold text-muted-foreground sm:text-[24px] lg:text-[27px]">
-                      {t("hero.title3")}
-                    </span>
-                  </span>
-                </h1>
-              </Reveal>
-
-              <Reveal delay={160}>
-                <p className="mx-auto mt-5 max-w-lg text-center text-[15px] leading-9 text-muted-foreground lg:mx-0 lg:text-start">
-                  {t("hero.description")}
-                </p>
-              </Reveal>
-
-              <Reveal delay={240}>
-                <div className="mx-auto mt-7 max-w-lg lg:mx-0">
-                  <SearchField
-                    value={searchQuery}
-                    onChange={setSearchQuery}
-                    onSubmit={(value) => {
-                      const term = value.trim();
-                      if (!term) return;
-                      navigate(`/courses?search=${encodeURIComponent(term)}`);
-                    }}
-                    placeholder={t("coursesPage.searchPlaceholder")}
-                    ariaLabel={t("coursesPage.searchPlaceholder")}
-                    size="lg"
-                    className="max-w-lg bg-card shadow-sm"
-                    action={
-                      <Button type="submit" size="sm" className="my-1 rounded-full px-5">
-                        {t("common.search")}
-                      </Button>
-                    }
-                  />
-                </div>
-              </Reveal>
-
-              <Reveal delay={300}>
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-                  <Magnetic>
-                    <Button asChild size="lg" className="gap-2 rounded-xl px-7">
-                      <Link to="/courses">
-                        {t("hero.browseCourses")}
-                        <ArrowIcon className="h-4 w-4" aria-hidden />
-                      </Link>
-                    </Button>
-                  </Magnetic>
-                  <Magnetic pull={0.12}>
-                    <Button
-                      asChild
-                      size="lg"
-                      variant="outline"
-                      className="gap-2 rounded-xl border-gold/50 bg-gold-soft/40 px-6 text-primary hover:border-gold hover:bg-gold-soft/70 hover:text-primary"
-                    >
-                      <Link to="/academic-services">
-                        {t("hero.browseAcademicServices")}
-                        <ArrowIcon className="h-4 w-4" aria-hidden />
-                      </Link>
-                    </Button>
-                  </Magnetic>
-                  <Magnetic pull={0.14}>
-                    <Button asChild size="lg" variant="outline" className="rounded-xl px-6">
-                      <Link to="/about">{t("hero.readMore")}</Link>
-                    </Button>
-                  </Magnetic>
-                </div>
-              </Reveal>
-
-              <Reveal delay={360}>
-                <ul className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t border-border/80 pt-6 text-center text-[12.5px] font-medium text-muted-foreground lg:justify-start lg:text-start">
-                  {[
-                    { icon: Award, label: t("courseDetails.completionCertificate") },
-                    { icon: Clock, label: t("courseDetails.lifetimeAccess") },
-                    { icon: UserCheck, label: t("courseDetails.technicalSupport") },
-                  ].map((item) => (
-                    <li key={item.label} className="inline-flex items-center gap-2">
-                      <item.icon className="h-4 w-4 text-gold" aria-hidden />
-                      {item.label}
-                    </li>
-                  ))}
-                </ul>
-              </Reveal>
-            </div>
-
-            {/* Visual */}
-            <Reveal delay={180} variant={isRtl ? "left" : "right"} className="relative">
-              <div ref={heroVisualRef} className="hero-arch hero-parallax relative mx-auto max-w-[400px]">
-                <div
-                  className="hero-halo absolute -inset-6 rounded-b-[40px] rounded-t-full opacity-70 blur-2xl"
-                  style={{ background: "hsl(var(--primary) / 0.16)" }}
-                  aria-hidden
-                />
-
-                {/* Gilded outer ring — the arch reads as a frame, not a photo card. */}
-                <div
-                  className="hero-gold-ring pointer-events-none absolute -inset-2.5 rounded-b-[38px] rounded-t-full border border-gold/25"
-                  aria-hidden
-                />
-
-                <div className="relative overflow-hidden rounded-b-[30px] rounded-t-full border border-border bg-[#f6f1e7] shadow-xl">
-                  <div className="pattern-lattice absolute inset-0 opacity-[0.05]" aria-hidden />
-                  <img
-                    src={heroScholar}
-                    alt={t("heroImageAlt")}
-                    width={864}
-                    height={1080}
-                    decoding="async"
-                    {...({ fetchpriority: "high" } as Record<string, string>)}
-                    className="hero-parallax-image relative block aspect-[4/5] w-full object-cover object-top"
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-x-0 top-0 h-28"
-                    style={{
-                      background:
-                        "linear-gradient(to bottom, hsl(var(--primary) / 0.07), transparent)",
-                    }}
-                    aria-hidden
-                  />
-                  <div
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-32"
-                    style={{
-                      background:
-                        "linear-gradient(to top, hsl(var(--gold) / 0.12), transparent)",
-                    }}
-                    aria-hidden
-                  />
-                </div>
-
-                {/* Floating: rating */}
-                <div className="hero-parallax-float absolute -end-3 bottom-10 hidden sm:block">
-                  <div className="hero-float-inner flex items-center gap-2.5 rounded-2xl border border-border bg-card/95 px-3.5 py-2.5 shadow-lg backdrop-blur">
-                    <span className="flex items-center gap-0.5">
-                      {Array.from({ length: 5 }).map((_, index) => (
-                        <Star key={index} className="h-3.5 w-3.5 fill-gold text-gold" aria-hidden />
-                      ))}
-                    </span>
-                    <span className="text-[12px] font-bold text-foreground nums" dir="ltr">
-                      4.9
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
+        <OrbitHero
+          brand={t("hero.title1")}
+          titleLine1={t("hero.title1")}
+          titleLine2={`${t("hero.title2")} ${t("hero.title3")}`}
+          subtitle={t("hero.description")}
+          primaryCta={t("hero.browseCourses")}
+          secondaryCta={t("newsSection.watch")}
+          primaryHref="/courses"
+          secondaryHref="#home-video"
+        />
 
         {/* ================= SERVICE SHOWCASE ================= */}
         <ServiceShowcase />
@@ -935,7 +424,9 @@ const Index = () => {
         </section>
 
         {/* ================= LEARNING EXPERIENCE ================= */}
-        <LearningExperience />
+        <Suspense fallback={null}>
+          <LearningExperience />
+        </Suspense>
 
         {/* ================= SERVICES ================= */}
         <section id="services" className="section-y bg-background scroll-mt-24">
@@ -1094,7 +585,7 @@ const Index = () => {
         </section>
 
         {/* ================= ABOUT + VIDEO ================= */}
-        <section className="section-y bg-background">
+        <section id="home-video" className="section-y scroll-mt-24 bg-background">
           <div className="shell grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
             <Reveal>
               <div className="relative">
@@ -1104,11 +595,13 @@ const Index = () => {
                   aria-hidden
                 />
                 <div className="relative overflow-hidden rounded-3xl border border-border bg-ink shadow-lg">
-                  <VideoPreview
-                    url={homeVideoUrl}
-                    title="Rawasikh Introduction"
-                    watchLabel={t("newsSection.watch")}
-                  />
+                  <Suspense fallback={<div className="aspect-video w-full bg-ink" />}>
+                    <VideoPreview
+                      url={homeVideoUrl}
+                      title="Rawasikh Introduction"
+                      watchLabel={t("newsSection.watch")}
+                    />
+                  </Suspense>
                 </div>
               </div>
             </Reveal>
@@ -1141,7 +634,9 @@ const Index = () => {
         </section>
 
         {/* ================= NEWS + ARTICLES ================= */}
-        <NewsUpdatesSection />
+        <Suspense fallback={null}>
+          <NewsUpdatesSection />
+        </Suspense>
 
         {/* ================= BLOG ================= */}
         <section
@@ -1211,17 +706,23 @@ const Index = () => {
               description={t("testimonials.description")}
               align="center"
             />
-            <div className="mt-8">
-              <TestimonialsSlider />
+            <div className="mt-10">
+              <Suspense fallback={null}>
+                <TestimonialsMarquee />
+              </Suspense>
             </div>
           </div>
         </section>
 
         {/* ================= PORTFOLIO ================= */}
-        <PortfolioSection />
+        <Suspense fallback={null}>
+          <PortfolioSection />
+        </Suspense>
 
         {/* ================= CTA ================= */}
-        <CtaBand />
+        <Suspense fallback={null}>
+          <CtaBand />
+        </Suspense>
       </main>
 
       <Footer />

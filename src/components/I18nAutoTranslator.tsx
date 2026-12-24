@@ -175,6 +175,10 @@ export default function I18nAutoTranslator() {
       document.body.dir = lang.dir;
     }
 
+    // Default Arabic needs no DOM translation or mutation observation at all;
+    // skipping the full-document walk keeps mount and every update cheap.
+    if (i18n.language === "ar" || i18n.language.startsWith("ar-")) return;
+
     const shouldIgnore = (element: Element | null) => {
       if (!element) return true;
       const tagName = element.tagName;

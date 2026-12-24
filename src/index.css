@@ -960,8 +960,11 @@
   }
 }
 
-/* ============================== Marquee ================================== */
-@keyframes marquee {
+/* =========================== News ticker ================================= */
+/* Used only by components/NewsTicker.tsx. Kept under its own name so it does
+   not collide with the reusable `animate-marquee` utility that powers the 3D
+   testimonials marquee (see tailwind.config.ts). */
+@keyframes news-ticker {
   0% {
     transform: translateX(0%);
   }
@@ -970,15 +973,15 @@
   }
 }
 
-.animate-marquee {
-  animation: marquee 32s linear infinite;
+.animate-news-ticker {
+  animation: news-ticker 32s linear infinite;
 }
 
-[dir="rtl"] .animate-marquee {
-  animation: marquee-rtl 32s linear infinite;
+[dir="rtl"] .animate-news-ticker {
+  animation: news-ticker-rtl 32s linear infinite;
 }
 
-@keyframes marquee-rtl {
+@keyframes news-ticker-rtl {
   0% {
     transform: translateX(0%);
   }
@@ -987,8 +990,8 @@
   }
 }
 
-.animate-marquee:hover,
-[dir="rtl"] .animate-marquee:hover {
+.animate-news-ticker:hover,
+[dir="rtl"] .animate-news-ticker:hover {
   animation-play-state: paused;
 }
 
@@ -1220,6 +1223,19 @@ html.reveal-ready .split-words.split-words--play .split-words__word > span {
 .edge-fade-b {
   -webkit-mask-image: linear-gradient(to bottom, #000, transparent 82%);
   mask-image: linear-gradient(to bottom, #000, transparent 82%);
+}
+
+/* 3D testimonials marquee: dissolves the columns into the section surface on
+   all four edges so cards never clip hard while the tilted stage overflows. */
+.testimonials-stage {
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%),
+    linear-gradient(to right, transparent 0%, #000 9%, #000 91%, transparent 100%);
+  mask-composite: intersect;
 }
 
 /* ============================= Glass surface ============================= */

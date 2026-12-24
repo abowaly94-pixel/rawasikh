@@ -13,7 +13,20 @@ const SiteVisitTracker = () => {
     const path = location.pathname;
     if (lastPath.current === path) return;
     lastPath.current = path;
-    trackPageView(path);
+
+    // Analytics must never delay or compete with the first paint: send the
+    // insert once the main thread is idle (with a bounded fallback).
+    const run = () => {
+      void trackPageView(path);
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    };
+    if (typeof w.requestIdleCallback === "function") {
+      w.requestIdleCallback(run, { timeout: 5000 });
+    } else {
+      window.setTimeout(run, 3000);
+    }
   }, [location.pathname]);
 
   return null;

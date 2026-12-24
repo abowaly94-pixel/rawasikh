@@ -270,10 +270,11 @@ const NewsUpdatesSection = () => {
 
   const { data: items, isLoading } = useQuery({
     queryKey: ["news-updates-public"],
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("news_updates")
-        .select("*")
+        .select("id, title, description, content_type, image_url, video_url, link_url, is_featured, published_at")
         .eq("is_active", true)
         .order("is_featured", { ascending: false })
         .order("published_at", { ascending: false })

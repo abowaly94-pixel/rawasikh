@@ -320,6 +320,7 @@ const Header = () => {
                 <Link
                   key={item.href}
                   to={item.href}
+                  aria-current={isActive(item.href) ? "page" : undefined}
                   className={cn(
                     "relative whitespace-nowrap rounded-lg px-2.5 py-2 text-[13px] font-semibold transition-colors xl:px-3 xl:text-[13.5px]",
                     isActive(item.href)
@@ -371,7 +372,14 @@ const Header = () => {
               <SheetContent side={isRtl ? "left" : "right"} className="w-[86vw] max-w-sm overflow-y-auto p-0">
                 <SheetHeader className="border-b border-border px-5 py-4 text-start">
                   <SheetTitle className="flex items-center gap-2 text-base">
-                    <img src={rawasikhLogo} alt="رواسخ" width={109} height={40} className="h-9 w-auto" />
+                    <img
+                src={rawasikhLogo}
+                alt="رواسخ"
+                width={109}
+                height={40}
+                decoding="async"
+                className="h-9 w-auto"
+              />
                   </SheetTitle>
                 </SheetHeader>
 
@@ -442,6 +450,7 @@ const Header = () => {
                       <Link
                         key={item.href}
                         to={item.href}
+                        aria-current={isActive(item.href) ? "page" : undefined}
                         className={cn(
                           "rounded-xl px-3 py-3 text-[15px] font-semibold",
                           isActive(item.href) ? "text-primary" : "text-foreground",

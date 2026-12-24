@@ -17,10 +17,11 @@ const PortfolioSection = () => {
 
   const { data: items, isLoading } = useQuery({
     queryKey: ["portfolio-public"],
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("portfolio")
-        .select("*")
+        .select("id, title, client, description, image_url")
         .eq("is_active", true)
         .order("order_index", { ascending: true })
         .limit(6);

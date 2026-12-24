@@ -16,6 +16,8 @@ import BackFloatingButton from "./components/BackFloatingButton";
 import I18nAutoTranslator from "./components/I18nAutoTranslator";
 import SiteVisitTracker from "./components/SiteVisitTracker";
 import PwaInstallPrompt from "./components/PwaInstallPrompt";
+import RouteRobots from "./components/RouteRobots";
+import SkipToContent from "./components/SkipToContent";
 
 // Homepage is kept eager so the very first paint doesn't wait on a lazy chunk.
 import Index from "./pages/Index";
@@ -142,7 +144,17 @@ const PackageSelectionPage = lazy(() => import("./pages/PackageSelectionPage"));
 const PaymentCallbackPage = lazy(() => import("./pages/PaymentCallbackPage"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      // Public content rarely changes between clicks: keep fresh data warm
+      // for a minute instead of refetching every table on each mount/focus.
+      staleTime: 60 * 1000,
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
 
 const RouteFallback = () => (
   <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background">
@@ -167,6 +179,8 @@ const App = () => (
           <I18nAutoTranslator />
           <SiteVisitTracker />
           <ScrollToTop />
+          <RouteRobots />
+          <SkipToContent />
           <SmoothScroll />
           <ScrollProgress />
           <WhatsAppFloatingButton />

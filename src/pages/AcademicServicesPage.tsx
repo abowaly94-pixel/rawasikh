@@ -6,6 +6,7 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import SectionHeading from "@/components/site/SectionHeading";
 import Reveal from "@/components/site/Reveal";
+import BeforeAfterShowcase from "@/components/site/BeforeAfterShowcase";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -214,6 +215,9 @@ const AcademicServicesPage = () => {
           </div>
         </div>
       </section>
+
+      {/* Before / after formatting */}
+      <BeforeAfterShowcase className="border-y border-border/70 bg-background" />
 
       {/* Strengths */}
       <section className="section-y bg-muted/30">

@@ -4,12 +4,24 @@ import { HelmetProvider } from "react-helmet-async";
 import App from "./App.tsx";
 import ErrorBoundary from "./components/ErrorBoundary";
 import "./index.css";
-import "./i18n";
+import { i18nReady } from "./i18n";
 import { applyCachedOverrides, loadAndApplyOverrides } from "./lib/i18nOverrides";
 
 // Apply cached overrides synchronously to prevent flash, then refresh from DB
 applyCachedOverrides();
-loadAndApplyOverrides();
+
+// Non-critical work is pushed to idle time so it never competes with the
+// first paint, fonts or hero images on a cold load.
+const runWhenIdle = (task: () => void, timeout = 2500) => {
+  const w = window as Window & {
+    requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+  };
+  if (typeof w.requestIdleCallback === "function") {
+    w.requestIdleCallback(task, { timeout });
+  } else {
+    window.setTimeout(task, timeout);
+  }
+};
 
 // Arm the CSS entrance system only once JavaScript is running. Elements that
 // animate on scroll (see components/site/Reveal.tsx and SplitWords) stay fully
@@ -41,12 +53,20 @@ window.addEventListener("vite:preloadError", () => {
   }
 });
 
-createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <HelmetProvider>
-      <ErrorBoundary>
-        <App />
-      </ErrorBoundary>
-    </HelmetProvider>
-  </React.StrictMode>
-);
+const renderApp = () => {
+  runWhenIdle(() => void loadAndApplyOverrides(), 1800);
+
+  createRoot(document.getElementById("root")!).render(
+    <React.StrictMode>
+      <HelmetProvider>
+        <ErrorBoundary>
+          <App />
+        </ErrorBoundary>
+      </HelmetProvider>
+    </React.StrictMode>
+  );
+};
+
+// Wait only for the visitor's own language chunk (instant for the Arabic
+// default) before mounting, so the first frame is already fully translated.
+void i18nReady.then(renderApp);

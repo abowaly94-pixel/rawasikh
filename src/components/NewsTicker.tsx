@@ -9,10 +9,11 @@ const NewsTicker = () => {
 
   const { data: items } = useQuery({
     queryKey: ["news-ticker"],
+    staleTime: 5 * 60 * 1000,
     queryFn: async () => {
       const { data, error } = await supabase
         .from("news_ticker")
-        .select("*")
+        .select("id, text, text_en, text_fr, text_ur, link")
         .eq("is_active", true)
         .order("order_index", { ascending: true });
       if (error) throw error;
@@ -22,7 +23,12 @@ const NewsTicker = () => {
 
   if (!items || items.length === 0) return null;
 
-  const getText = (item: any): string => {
+  const getText = (item: {
+    text: string;
+    text_en?: string | null;
+    text_fr?: string | null;
+    text_ur?: string | null;
+  }): string => {
     if (lang.startsWith("en") && item.text_en) return item.text_en;
     if (lang.startsWith("fr") && item.text_fr) return item.text_fr;
     if (lang.startsWith("ur") && item.text_ur) return item.text_ur;
@@ -36,7 +42,7 @@ const NewsTicker = () => {
           <Megaphone className="h-4 w-4" />
         </div>
         <div className="edge-fade-x overflow-hidden flex-1">
-          <div className="animate-marquee whitespace-nowrap inline-block">
+          <div className="animate-news-ticker whitespace-nowrap inline-block">
             {items.map((item, i) => (
               <span key={item.id} className="mx-4 text-sm font-medium">
                 {item.link ? (
